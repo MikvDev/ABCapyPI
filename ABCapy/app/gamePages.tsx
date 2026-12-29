@@ -3,7 +3,6 @@ import {
   Text,
   Pressable,
   FlatList,
-  ImageBackground,
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
@@ -13,9 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import React, { useEffect, useState } from "react";
 
-import wallpaper2 from "../src/assets/images/gameImages/wallpaper2.png";
 
-import CapyGames from "../src/assets/images/capyImages/capyGames.svg";
 import Header from "@/src/components/Header/Header";
 
 import { router } from "expo-router";
@@ -102,11 +99,7 @@ const GamePages = () => {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <ImageBackground
-        source={wallpaper2}
-        style={styles.container}
-        resizeMode="cover"
-      >
+      <View style={styles.container}>
         <Header
           icon="arrow-back"
           onPress={() => {
@@ -119,7 +112,6 @@ const GamePages = () => {
         <View style={styles.containerImg}>
           <Text style={styles.textStyle}>O que vamos jogar?</Text>
 
-          <CapyGames style={styles.imgStyle} />
         </View>
 
         {loading ? (
@@ -150,7 +142,7 @@ const GamePages = () => {
             }}
           />
         )}
-      </ImageBackground>
+      </View>
     </SafeAreaView>
   );
 };

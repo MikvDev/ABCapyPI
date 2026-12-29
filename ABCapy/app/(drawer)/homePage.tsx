@@ -159,9 +159,12 @@ export default function HomePage() {
           {childData?.childName ? `Olá, ${childData.childName}!` : "Olá!"}
         </Text>
 
-        <Pressable style={styles.capyContainer} onPress={handleCapyPress}>
-          <CapyBusto source={getCapyImage(childData?.capy, equippedAccessory)} semCirculo />
-        </Pressable>
+        <CapyBusto
+          source={getCapyImage(childData?.capy, equippedAccessory)}
+          semCirculo
+          style={styles.capy}
+          onPress={handleCapyPress}
+        />
 
         <Pressable
           style={styles.menuButton}
@@ -227,15 +230,12 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins_700Bold",
     top: 50,
   },
-  capyContainer: {
-    width: 150,
-    height: 150,
+  capy: {
     position: "absolute",
     bottom: 20,
-    justifyContent: "center",
-    alignItems: "center",
+    left: "50%",
+    marginLeft: -75,
   },
-  capy: { width: 150, height: 150 },
   containerCards: {
     flex: 1,
     marginTop: -20,
