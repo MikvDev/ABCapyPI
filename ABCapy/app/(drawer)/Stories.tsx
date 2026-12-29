@@ -1,27 +1,21 @@
 import {
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  ImageBackground,
+  Alert,
   Image,
   Pressable,
-  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
 } from "react-native";
-import menu from "../../src/assets/images/homeImages/menu.png";
-
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useNavigation } from "expo-router";
+import Svg, { Path } from "react-native-svg";
+import { Check, Lock } from "lucide-react-native";
 
-import historias from "../../src/assets/storiesImages/historias.png";
-import gramaa from "../../src/assets/storiesImages/gramaa.png";
-
-import Caminho from "@/src/components/Story/Caminho";
-import Footer from "@/src/components/Footer/Footer";
-import Botao from "@/src/components/Story/Botao";
-import Recompensa from "@/src/components/Story/Recompensa";
-
+import menu from "../../src/assets/images/homeImages/menu.png";
+import starStory from "../../src/assets/storiesImages/starStory.png";
 import a from "../../src/assets/storiesImages/a.png";
 import b from "../../src/assets/storiesImages/b.png";
 import c from "../../src/assets/storiesImages/c.png";
@@ -30,7 +24,7 @@ import e from "../../src/assets/storiesImages/e.png";
 import f from "../../src/assets/storiesImages/f.png";
 import g from "../../src/assets/storiesImages/g.png";
 
-import starStory from "../../src/assets/storiesImages/starStory.png";
+import Footer from "@/src/components/Footer/Footer";
 import api from "@/src/utils/api";
 
 type Story = {
@@ -39,23 +33,39 @@ type Story = {
   cover: string;
 };
 
-// Ordem exata dos IDs das histórias no mapa
-const ORDEM_HISTORIAS = [2, 3, 4, 5, 6, 7, 8];
+// Ordem da trilha: cada história libera a próxima ao ser concluída
+const TRILHA = [
+  { id: 2, titulo: "Hora de Acordar", imagem: a },
+  { id: 3, titulo: "Escovando os Dentes", imagem: b },
+  { id: 4, titulo: "Hora do Banho", imagem: c },
+  { id: 5, titulo: "Hora de se Vestir", imagem: d },
+  { id: 6, titulo: "Hora de Comer", imagem: e },
+  { id: 7, titulo: "Indo para a Escola", imagem: f },
+  { id: 8, titulo: "Aguardando os Brinquedos", imagem: g },
+];
+
+const AZUL = "#297AB8";
+const AZUL_CLARO = "#59ADED";
+const CINZA = "#C9DDEB";
+const FUNDO = "#E2F2FD";
+
+const ESPACO_VERTICAL = 150;
+const DESLOCAMENTO = 70; // quanto a trilha zigue-zagueia para os lados
+const MARGEM_TOPO = 70;
+const TAMANHO_NO = 96;
+
+// Posição horizontal de cada nó em relação ao centro, alternando lados
+const deslocamentoX = (i: number) => (i % 2 === 0 ? 0 : i % 4 === 1 ? -DESLOCAMENTO : DESLOCAMENTO);
 
 export default function Stories() {
   const navigation = useNavigation<any>();
-  const [stories, setStories] = useState<Story[]>([]);
+  const { width } = useWindowDimensions();
   const [completedStories, setCompletedStories] = useState<number[]>([]);
 
   useEffect(() => {
     async function carregar() {
       try {
-        const storiesResponse = await api.get("/stories");
         const historyResponse = await api.get("/stories/progress/me");
-
-        if (storiesResponse.data) {
-          setStories(storiesResponse.data);
-        }
 
         if (historyResponse.data) {
           // Garante que todos os IDs concluídos sejam salvos como números
@@ -73,149 +83,142 @@ export default function Stories() {
     carregar();
   }, []);
 
-  const openMenu = () => {
-    navigation.dispatch({ type: "OPEN_DRAWER" });
-  };
+  const centroX = width / 2;
+  const alturaTrilha = MARGEM_TOPO * 2 + TRILHA.length * ESPACO_VERTICAL;
 
-  // Verifica se uma história específica está liberada pelo seu ID
-  const historiaLiberada = (storyId: number) => {
-    const index = ORDEM_HISTORIAS.indexOf(storyId);
+  // Coordenadas do centro de cada nó na trilha
+  const pontos = useMemo(
+    () =>
+      TRILHA.map((_, i) => ({
+        x: centroX + deslocamentoX(i),
+        y: MARGEM_TOPO + i * ESPACO_VERTICAL + TAMANHO_NO / 2,
+      })),
+    [centroX]
+  );
 
-    // Se o ID não pertence ao mapa, bloqueia por padrão
+  // Curva suave passando pelo centro de cada nó
+  const caminho = pontos
+    .map((p, i) => {
+      if (i === 0) return `M ${p.x} ${p.y}`;
+      const anterior = pontos[i - 1];
+      const meio = (anterior.y + p.y) / 2;
+      return `C ${anterior.x} ${meio}, ${p.x} ${meio}, ${p.x} ${p.y}`;
+    })
+    .join(" ");
+
+  const historiaConcluida = (id: number) => completedStories.includes(id);
+
+  // Uma história fica liberada se for a primeira ou se a anterior foi concluída
+  const historiaLiberada = (id: number) => {
+    const index = TRILHA.findIndex((h) => h.id === id);
     if (index === -1) return false;
-
-    // A primeira história da ordem (ID 2) sempre fica liberada
     if (index === 0) return true;
-
-    // Para as demais, verifica se a história imediatamente anterior foi concluída
-    const historiaAnteriorId = ORDEM_HISTORIAS[index - 1];
-    return completedStories.includes(historiaAnteriorId);
+    return historiaConcluida(TRILHA[index - 1].id);
   };
 
-  // Abre a história diretamente recebendo o ID correto
-  const abrirHistoria = (storyId: number) => {
-    // Bloqueia e avisa se a história ainda não pode ser jogada
-    if (!historiaLiberada(storyId)) {
+  const abrirHistoria = (id: number) => {
+    if (!historiaLiberada(id)) {
       Alert.alert(
         "História bloqueada 🔒",
-        "Complete a história anterior para desbloquear esta!",
+        "Complete a história anterior para desbloquear esta!"
       );
       return;
     }
 
     router.push({
       pathname: "/StoryPage",
-      params: {
-        storyId: storyId.toString(),
-      },
+      params: { storyId: id.toString() },
     });
   };
 
+  const openMenu = () => {
+    navigation.dispatch({ type: "OPEN_DRAWER" });
+  };
+
+  const totalConcluidas = TRILHA.filter((h) => historiaConcluida(h.id)).length;
+  const idAtual = TRILHA.find((h) => historiaLiberada(h.id) && !historiaConcluida(h.id))?.id;
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <ImageBackground source={historias} style={{ flex: 1 }}>
-        <Pressable onPress={openMenu} style={{ padding: 10 }}>
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.topo}>
+        <Pressable onPress={openMenu} style={styles.botaoMenu} accessibilityLabel="Abrir menu">
           <Image source={menu} style={styles.menuIcon} />
         </Pressable>
+        <View style={styles.cabecalho}>
+          <Text style={styles.titulo}>Se aventure por essas histórias</Text>
+          <Text style={styles.progresso}>
+            {totalConcluidas} de {TRILHA.length} concluídas
+          </Text>
+        </View>
+      </View>
 
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={styles.container}>
-            <Text style={styles.text1}>Se aventure por essas histórias</Text>
-          </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+        <View style={{ height: alturaTrilha, width: "100%" }}>
+          <Svg width={width} height={alturaTrilha} style={StyleSheet.absoluteFill}>
+            <Path d={caminho} stroke={CINZA} strokeWidth={14} fill="none" strokeLinecap="round" />
+          </Svg>
 
-          <View style={styles.conteudo}>
-            <Image source={gramaa} style={styles.grama} />
+          {TRILHA.map((historia, i) => {
+            const concluida = historiaConcluida(historia.id);
+            const atual = historia.id === idAtual;
+            const bloqueada = !concluida && !atual;
+            const p = pontos[i];
 
-            <View style={styles.caminhoContainer}>
-              <Caminho />
-
-              {/* A - Hora de Acordar - ID 2 */}
+            return (
               <View
+                key={historia.id}
                 style={[
-                  styles.btnContainer,
-                  { top: -30, right: "64%" },
-                  !historiaLiberada(2) && styles.bloqueado,
+                  styles.noContainer,
+                  { left: p.x - TAMANHO_NO / 2, top: p.y - TAMANHO_NO / 2 },
                 ]}
               >
-                <Botao image={a} onPress={() => abrirHistoria(2)} />
-                <Recompensa quantidade={5} imagem={starStory} />
-              </View>
+                {atual && (
+                  <View style={styles.balaoComecar}>
+                    <Text style={styles.textoBalao}>COMEÇAR</Text>
+                  </View>
+                )}
 
-              {/* B - Escovando os Dentes - ID 3 */}
-              <View
-                style={[
-                  styles.btnContainer,
-                  { top: 185, left: "50%" },
-                  !historiaLiberada(3) && styles.bloqueado,
-                ]}
-              >
-                <Botao image={b} onPress={() => abrirHistoria(3)} />
-                <Recompensa quantidade={5} imagem={starStory} />
-              </View>
+                <Pressable
+                  onPress={() => abrirHistoria(historia.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${historia.titulo}${concluida ? ", concluída" : bloqueada ? ", bloqueada" : ""}`}
+                  style={[
+                    styles.no,
+                    {
+                      backgroundColor: concluida ? AZUL : atual ? AZUL_CLARO : CINZA,
+                      borderColor: atual ? AZUL : "transparent",
+                    },
+                  ]}
+                >
+                  <Image source={historia.imagem} style={[styles.capa, bloqueada && { opacity: 0.45 }]} />
 
-              {/* C - Hora do Banho - ID 4 */}
-              <View
-                style={[
-                  styles.btnContainer,
-                  { top: 340, right: "75%" },
-                  !historiaLiberada(4) && styles.bloqueado,
-                ]}
-              >
-                <Botao image={c} onPress={() => abrirHistoria(4)} />
-                <Recompensa quantidade={5} imagem={starStory} />
-              </View>
+                  {concluida && (
+                    <View style={styles.selo}>
+                      <Check color="#FFF" size={16} strokeWidth={3} />
+                    </View>
+                  )}
+                  {bloqueada && (
+                    <View style={styles.seloBloqueado}>
+                      <Lock color="#FFF" size={16} />
+                    </View>
+                  )}
+                </Pressable>
 
-              {/* D - Hora de se Vestir - ID 5 */}
-              <View
-                style={[
-                  styles.btnContainer,
-                  { top: 480, left: "55%" },
-                  !historiaLiberada(5) && styles.bloqueado,
-                ]}
-              >
-                <Botao image={d} onPress={() => abrirHistoria(5)} />
-                <Recompensa quantidade={5} imagem={starStory} />
-              </View>
+                <Text style={[styles.nomeNo, bloqueada && styles.nomeBloqueado]} numberOfLines={1}>
+                  {historia.titulo}
+                </Text>
 
-              {/* E - Hora de Comer - ID 6 */}
-              <View
-                style={[
-                  styles.btnContainer,
-                  { top: 650, right: "75%" },
-                  !historiaLiberada(6) && styles.bloqueado,
-                ]}
-              >
-                <Botao image={e} onPress={() => abrirHistoria(6)} />
-                <Recompensa quantidade={5} imagem={starStory} />
+                {concluida && (
+                  <View style={styles.recompensa}>
+                    <Image source={starStory} style={styles.estrela} />
+                    <Text style={styles.textoRecompensa}>5</Text>
+                  </View>
+                )}
               </View>
-
-              {/* F - Indo para a Escola - ID 7 */}
-              <View
-                style={[
-                  styles.btnContainer,
-                  { top: 800, left: "55%" },
-                  !historiaLiberada(7) && styles.bloqueado,
-                ]}
-              >
-                <Botao image={f} onPress={() => abrirHistoria(7)} />
-                <Recompensa quantidade={5} imagem={starStory} />
-              </View>
-
-              {/* G - Aguardando os Brinquedos - ID 8 */}
-              <View
-                style={[
-                  styles.btnContainer,
-                  { top: 950, right: "75%" },
-                  !historiaLiberada(8) && styles.bloqueado,
-                ]}
-              >
-                <Botao image={g} onPress={() => abrirHistoria(8)} />
-                <Recompensa quantidade={5} imagem={starStory} />
-              </View>
-            </View>
-          </View>
-        </ScrollView>
-      </ImageBackground>
+            );
+          })}
+        </View>
+      </ScrollView>
 
       <Footer />
     </SafeAreaView>
@@ -223,51 +226,133 @@ export default function Stories() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: 300,
-    alignSelf: "center",
-    marginTop: 15,
-    alignItems: "center",
-  },
-
-  text1: {
-    color: "#297AB8",
-    fontFamily: "Poppins_700Bold",
-    fontSize: 25,
-    textAlign: "center",
-    bottom: -10,
-  },
-
-  conteudo: {
+  safe: {
     flex: 1,
-    position: "relative",
+    backgroundColor: FUNDO,
   },
-
-  grama: {
-    width: "100%",
-    resizeMode: "cover",
+  topo: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: CINZA,
+    backgroundColor: "#FFF",
   },
-
-  caminhoContainer: {
-    position: "absolute",
-    top: 190,
-    left: 0,
-    right: -100,
-    bottom: 0,
+  botaoMenu: {
+    padding: 8,
   },
-
   menuIcon: {
     width: 31,
     height: 31,
     resizeMode: "contain",
   },
-
-  btnContainer: {
-    position: "absolute",
+  cabecalho: {
+    flex: 1,
+    alignItems: "center",
+    marginRight: 47,
   },
-
-  // Estilo visual para dar opacidade às histórias bloqueadas
-  bloqueado: {
-    opacity: 0.5,
+  titulo: {
+    color: AZUL,
+    fontFamily: "Poppins_700Bold",
+    fontSize: 16,
+    textAlign: "center",
+  },
+  progresso: {
+    color: "#555",
+    fontSize: 13,
+    marginTop: 2,
+  },
+  noContainer: {
+    position: "absolute",
+    width: 150,
+    alignItems: "center",
+    marginLeft: -27,
+  },
+  no: {
+    width: TAMANHO_NO,
+    height: TAMANHO_NO,
+    borderRadius: TAMANHO_NO / 2,
+    borderWidth: 5,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  capa: {
+    width: 70,
+    height: 70,
+    resizeMode: "contain",
+  },
+  selo: {
+    position: "absolute",
+    right: -2,
+    bottom: -2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#2E9E4F",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "#FFF",
+  },
+  seloBloqueado: {
+    position: "absolute",
+    right: -2,
+    bottom: -2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#8AA3B5",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "#FFF",
+  },
+  balaoComecar: {
+    position: "absolute",
+    left: 130,
+    top: 30,
+    backgroundColor: "#FFF",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderWidth: 2,
+    borderColor: CINZA,
+  },
+  textoBalao: {
+    color: AZUL,
+    fontWeight: "800",
+    fontSize: 12,
+  },
+  nomeNo: {
+    marginTop: 8,
+    color: AZUL,
+    fontWeight: "700",
+    fontSize: 13,
+    textAlign: "center",
+  },
+  nomeBloqueado: {
+    color: "#8AA3B5",
+  },
+  recompensa: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 2,
+  },
+  estrela: {
+    width: 16,
+    height: 16,
+    resizeMode: "contain",
+  },
+  textoRecompensa: {
+    marginLeft: 4,
+    color: "#555",
+    fontWeight: "700",
+    fontSize: 13,
   },
 });
