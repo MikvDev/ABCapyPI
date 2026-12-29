@@ -97,8 +97,8 @@ export default function Register() {
             <Image
               source={logoImage}
               style={{
-                width: 100,
-                height: 100,
+                width: 72,
+                height: 72,
               }}
             />
 
@@ -131,14 +131,14 @@ export default function Register() {
             delay={200}
             style={{
               flexDirection: "column",
-              gap: 12,
+              gap: 16,
               marginTop: 30,
               width: "100%",
             }}
           >
             {/* Nome do Responsável */}
             <View>
-              <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Nome do responsável</Text>
+              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Nome do responsável</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -174,7 +174,7 @@ export default function Register() {
 
             {/* E-mail */}
             <View>
-              <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
+              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -212,7 +212,7 @@ export default function Register() {
 
             {/* Senha */}
             <View>
-              <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
+              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
               <Controller
                 control={control}
                 name="password"
@@ -225,7 +225,7 @@ export default function Register() {
                   />
                 )}
               />
-              <Text style={{ color: "#444", fontSize: 12, marginTop: 4, marginLeft: 4 }}>
+              <Text style={{ color: "#4A5F82", fontSize: 12, marginTop: 4, marginLeft: 4 }}>
                 Mínimo de 6 caracteres, com 1 letra maiúscula e 1 caractere especial
               </Text>
               {errors.password && (
@@ -237,7 +237,7 @@ export default function Register() {
 
             {/* Confirmar Senha */}
             <View>
-              <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Confirmar senha</Text>
+              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Confirmar senha</Text>
               <Controller
                 control={control}
                 name="confirmPassword"
@@ -269,7 +269,7 @@ export default function Register() {
             <Text
               onPress={() => router.push("/SignUpParent")}
               accessibilityRole="link"
-              style={{ textAlign: "center", marginTop: 10, fontSize: 14, color: "#333" }}
+              style={{ textAlign: "center", marginTop: 10, fontSize: 14, color: "#4A5F82" }}
             >
               Já tem uma conta?{" "}
               <Text style={{ fontWeight: "700", color: Themes.colors.primary }}>Entrar</Text>

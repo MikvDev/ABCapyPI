@@ -126,7 +126,7 @@ export default function SignUpParent() {
             }}
           >
             {/* EMAIL */}
-            <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
+            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
             <View
               style={{
                 flexDirection: "row",
@@ -154,7 +154,7 @@ export default function SignUpParent() {
             </View>
 
             {/* SENHA */}
-            <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
+            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
             <PasswordField
               placeholder="Senha"
               value={password}
@@ -174,7 +174,7 @@ export default function SignUpParent() {
             <Text
               onPress={() => router.push("/Register")}
               accessibilityRole="link"
-              style={{ textAlign: "center", fontSize: 14, color: "#333" }}
+              style={{ textAlign: "center", fontSize: 14, color: "#4A5F82" }}
             >
               Não tem uma conta?{" "}
               <Text style={{ fontWeight: "700", color: Themes.colors.primary }}>Cadastre-se</Text>
@@ -183,6 +183,7 @@ export default function SignUpParent() {
             <Text
               style={{
                 textAlign: "center",
+                color: "#4A5F82",
               }}
             >
               Esqueci minha senha
