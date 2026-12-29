@@ -161,6 +161,7 @@ export default function HomePage() {
 
         <CapyBusto
           source={getCapyImage(childData?.capy, equippedAccessory)}
+          tamanho={220}
           semCirculo
           style={styles.capy}
           onPress={handleCapyPress}
@@ -232,9 +233,11 @@ const styles = StyleSheet.create({
   },
   capy: {
     position: "absolute",
-    bottom: 20,
+    width: 220,
+    height: 240,
+    bottom: 0,
     left: "50%",
-    marginLeft: -75,
+    marginLeft: -110,
   },
   containerCards: {
     flex: 1,
