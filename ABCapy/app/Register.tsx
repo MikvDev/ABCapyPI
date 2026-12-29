@@ -7,9 +7,10 @@ import {
   Text,
   Alert,
   ActivityIndicator,
+  Pressable,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Lock, User, Mail } from "lucide-react-native";
+import { ArrowLeft, User, Mail } from "lucide-react-native";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -17,6 +18,8 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/src/components/ui/button";
+import { PasswordField } from "@/src/components/ui/PasswordField";
+import { Themes } from "@/src/global";
 import { FadeInView } from "@/src/components/ui/FadeInView";
 import api from "@/src/utils/api";
 import logoImage from "../src/assets/images/small-logo.png";
@@ -74,6 +77,14 @@ export default function Register() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ImageBackground style={{ flex: 1 }} source={BackgroundImage}>
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          style={{ position: "absolute", top: 10, left: 15, zIndex: 1, padding: 8 }}
+        >
+          <ArrowLeft color="#333" size={26} />
+        </Pressable>
         <View
           style={{
             flex: 1,
@@ -193,31 +204,21 @@ export default function Register() {
 
             {/* Senha */}
             <View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  backgroundColor: "#fff",
-                  borderRadius: 10,
-                  paddingHorizontal: 15,
-                }}
-              >
-                <Lock color="#666" size={20} />
-                <Controller
-                  control={control}
-                  name="password"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <TextInput
-                      placeholder="Senha"
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      secureTextEntry
-                      style={{ flex: 1, padding: 12 }}
-                    />
-                  )}
-                />
-              </View>
+              <Controller
+                control={control}
+                name="password"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <PasswordField
+                    placeholder="Senha"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                  />
+                )}
+              />
+              <Text style={{ color: "#444", fontSize: 12, marginTop: 4, marginLeft: 4 }}>
+                Mínimo de 6 caracteres, com 1 letra maiúscula e 1 caractere especial
+              </Text>
               {errors.password && (
                 <Text style={{ color: "#E74C3C", fontSize: 12, marginTop: 4, marginLeft: 4 }}>
                   {errors.password.message}
@@ -227,31 +228,18 @@ export default function Register() {
 
             {/* Confirmar Senha */}
             <View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  backgroundColor: "#fff",
-                  borderRadius: 10,
-                  paddingHorizontal: 15,
-                }}
-              >
-                <Lock color="#666" size={20} />
-                <Controller
-                  control={control}
-                  name="confirmPassword"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <TextInput
-                      placeholder="Confirmar senha"
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      secureTextEntry
-                      style={{ flex: 1, padding: 12 }}
-                    />
-                  )}
-                />
-              </View>
+              <Controller
+                control={control}
+                name="confirmPassword"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <PasswordField
+                    placeholder="Confirmar senha"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                  />
+                )}
+              />
               {errors.confirmPassword && (
                 <Text style={{ color: "#E74C3C", fontSize: 12, marginTop: 4, marginLeft: 4 }}>
                   {errors.confirmPassword.message}
@@ -270,12 +258,11 @@ export default function Register() {
 
             <Text
               onPress={() => router.push("/SignUpParent")}
-              style={{
-                textAlign: "center",
-                marginTop: 10,
-              }}
+              accessibilityRole="link"
+              style={{ textAlign: "center", marginTop: 10, fontSize: 14, color: "#333" }}
             >
-              Já tem uma conta? Entre
+              Já tem uma conta?{" "}
+              <Text style={{ fontWeight: "700", color: Themes.colors.primary }}>Entrar</Text>
             </Text>
           </FadeInView>
         </View>

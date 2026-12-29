@@ -1,4 +1,6 @@
 import { Button } from "@/src/components/ui/button";
+import { PasswordField } from "@/src/components/ui/PasswordField";
+import { Themes } from "@/src/global";
 import { FadeInView } from "@/src/components/ui/FadeInView";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import api from "@/src/utils/api";
@@ -11,9 +13,10 @@ import {
   View,
   Alert,
   ActivityIndicator,
+  Pressable,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Lock, Mail } from "lucide-react-native";
+import { ArrowLeft, Mail } from "lucide-react-native";
 import BackgroundImage from "../src/assets/images/bg-login.png";
 import SmallLogo from "../src/assets/images/SmallLogo.svg";
 
@@ -64,6 +67,14 @@ export default function SignUpParent() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ImageBackground style={{ flex: 1 }} source={BackgroundImage}>
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          style={{ position: "absolute", top: 10, left: 15, zIndex: 1, padding: 8 }}
+        >
+          <ArrowLeft color="#333" size={26} />
+        </Pressable>
         <View
           style={{
             flex: 1,
@@ -138,32 +149,15 @@ export default function SignUpParent() {
             </View>
 
             {/* SENHA */}
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                backgroundColor: "#fff",
-                borderRadius: 10,
-                paddingHorizontal: 15,
-              }}
-            >
-              <Lock color="#666" size={20} />
-
-              <TextInput
-                placeholder="Senha"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                style={{
-                  flex: 1,
-                  padding: 12,
-                }}
-              />
-            </View>
+            <PasswordField
+              placeholder="Senha"
+              value={password}
+              onChangeText={setPassword}
+            />
 
             {/* BOTÃO */}
             <Button
-              title={loading ? "Entrando..." : "Continuar"}
+              title={loading ? "Entrando..." : "Entrar"}
               onPress={handleLogin}
               style={{ marginTop: 20, width: "100%"}}
             />
@@ -173,11 +167,11 @@ export default function SignUpParent() {
             {/* IR PARA CADASTRO */}
             <Text
               onPress={() => router.push("/Register")}
-              style={{
-                textAlign: "center",
-              }}
+              accessibilityRole="link"
+              style={{ textAlign: "center", fontSize: 14, color: "#333" }}
             >
-              Não tem uma conta? Cadastre-se
+              Não tem uma conta?{" "}
+              <Text style={{ fontWeight: "700", color: Themes.colors.primary }}>Cadastre-se</Text>
             </Text>
 
             <Text
