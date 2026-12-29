@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ArrowLeft, Hand } from "lucide-react-native";
+import { ArrowLeft } from "lucide-react-native";
 
 type CapyKey = "aventureira" | "sabida";
 
@@ -56,7 +56,7 @@ function DicaToque() {
       pointerEvents="none"
       style={[styles.dica, { transform: [{ translateY: movimento }] }]}
     >
-      <Hand color="#2575B7" size={32} fill="#FFF" />
+      <Image source={require("../src/assets/images/hand-tap.png")} style={styles.imagemMao} />
     </Animated.View>
   );
 }
@@ -175,19 +175,17 @@ const styles = StyleSheet.create({
   },
   dica: {
     position: "absolute",
-    right: 4,
-    top: 90,
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: "#FFF",
+    right: -2,
+    top: 80,
+    width: 56,
+    height: 56,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 3,
-    shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
+  },
+  imagemMao: {
+    width: 48,
+    height: 56,
+    resizeMode: "contain",
   },
   nomePersonagem: {
     textAlign: "center",
