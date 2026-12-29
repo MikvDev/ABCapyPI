@@ -1,18 +1,29 @@
 import React from "react";
-import { Image, ImageSourcePropType, Pressable, StyleProp, StyleSheet, ViewStyle } from "react-native";
+import {
+  Image,
+  ImageSourcePropType,
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  ViewStyle,
+} from "react-native";
 
 type Props = {
   source: ImageSourcePropType;
   tamanho?: number;
-  // Sem círculo: só recorta a metade de cima, sem borda nem fundo
+  // Exibe a arte completa, sem círculo, borda ou recorte.
   semCirculo?: boolean;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
 };
 
-// Capivara dentro de um círculo, mostrando só a metade de cima do corpo
-export default function CapyBusto({ source, tamanho = 150, semCirculo = false, style, onPress }: Props) {
-  const imagem = tamanho * 1.6;
+export default function CapyBusto({
+  source,
+  tamanho = 150,
+  semCirculo = false,
+  style,
+  onPress,
+}: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -20,14 +31,15 @@ export default function CapyBusto({ source, tamanho = 150, semCirculo = false, s
       style={[
         styles.circulo,
         semCirculo && styles.semCirculo,
-        { width: tamanho, height: tamanho, borderRadius: tamanho / 2 },
+        { width: tamanho, height: tamanho, borderRadius: semCirculo ? 0 : tamanho / 2 },
         style,
       ]}
     >
       <Image
         source={source}
         resizeMode="contain"
-        style={{ position: "absolute", width: imagem, height: imagem, left: (tamanho - imagem) / 2, top: -imagem * 0.04 }}
+        style={semCirculo ? styles.imagemCompleta : styles.imagemRecortada(tamanho)}
+        accessibilityIgnoresInvertColors
       />
     </Pressable>
   );
@@ -43,5 +55,20 @@ const styles = StyleSheet.create({
   semCirculo: {
     borderWidth: 0,
     backgroundColor: "transparent",
+    overflow: "visible",
+  },
+  imagemCompleta: {
+    width: "100%",
+    height: "100%",
+  },
+  imagemRecortada: (tamanho: number) => {
+    const imagem = tamanho * 1.6;
+    return {
+      position: "absolute" as const,
+      width: imagem,
+      height: imagem,
+      left: (tamanho - imagem) / 2,
+      top: -imagem * 0.04,
+    };
   },
 });
