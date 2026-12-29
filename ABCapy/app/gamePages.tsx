@@ -1,21 +1,20 @@
 import {
   View,
   Text,
+  Pressable,
+  FlatList,
   ImageBackground,
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import React, { useEffect, useState } from "react";
 
 import wallpaper2 from "../src/assets/images/gameImages/wallpaper2.png";
-import jogo1 from "../src/assets/images/gameImages/jogo1.png";
-import jogo2 from "../src/assets/images/gameImages/jogo2.png";
-import jogo3 from "../src/assets/images/gameImages/jogo3.png";
 
-import CardGame from "@/src/components/gameComponents/cardGames/cardGames";
 import CapyGames from "../src/assets/images/capyImages/capyGames.svg";
 import Header from "@/src/components/Header/Header";
 
@@ -52,25 +51,6 @@ const GamePages = () => {
     }
   };
 
-  const getImage = (type: string) => {
-    switch (type) {
-      case "sequencing":
-        return jogo1;
-
-      case "memory":
-        return jogo2;
-
-      case "equality":
-        return jogo3;
-
-      case "blocks":
-        return jogo1;
-
-      default:
-        return jogo1;
-    }
-  };
-
   const getGameRoute = (type: string) => {
     switch (type) {
       case "sequencing":
@@ -85,6 +65,39 @@ const GamePages = () => {
       default:
         return "";
     }
+  };
+
+  const getIcone = (type: string) => {
+    switch (type) {
+      case "sequencing":
+        return { nome: "reorder-four" as const, cor: "#F5B700" };
+      case "memory":
+        return { nome: "albums" as const, cor: "#2F8FD8" };
+      case "equality":
+        return { nome: "scale" as const, cor: "#4CAF50" };
+      case "blocks":
+        return { nome: "cube" as const, cor: "#E8615A" };
+      default:
+        return { nome: "game-controller" as const, cor: "#2F8FD8" };
+    }
+  };
+
+  const abrirJogo = (game: Game) => {
+    if (game.type === "blocks") {
+      router.push({
+        pathname: "/blocksGame",
+        params: { gameId: game.id.toString() },
+      });
+      return;
+    }
+
+    router.push({
+      pathname: "/dificultyPages",
+      params: {
+        game: getGameRoute(game.type),
+        gameId: game.id.toString(),
+      },
+    });
   };
 
   return (
@@ -112,30 +125,30 @@ const GamePages = () => {
         {loading ? (
           <ActivityIndicator size="large" style={styles.loading} />
         ) : (
-          games.map((game) => (
-            <CardGame
-              key={game.id}
-              text={game.title}
-              image={getImage(game.type)}
-              onPress={() => {
-                if (game.type === "blocks") {
-                  router.push({
-                    pathname: "/blocksGame",
-                    params: { gameId: game.id.toString() },
-                  });
-                  return;
-                }
-
-                router.push({
-                  pathname: "/dificultyPages",
-                  params: {
-                    game: getGameRoute(game.type),
-                    gameId: game.id.toString(),
-                  },
-                });
-              }}
-            />
-          ))
+          <FlatList
+            data={games}
+            horizontal
+            keyExtractor={(item) => item.id.toString()}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carrossel}
+            style={styles.listaCarrossel}
+            renderItem={({ item }) => {
+              const icone = getIcone(item.type);
+              return (
+                <Pressable
+                  style={styles.cartaoJogo}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Jogo ${item.title}`}
+                  onPress={() => abrirJogo(item)}
+                >
+                  <View style={[styles.circuloJogo, { borderColor: icone.cor }]}>
+                    <Ionicons name={icone.nome} size={64} color={icone.cor} />
+                  </View>
+                  <Text style={styles.tituloJogo}>{item.title}</Text>
+                </Pressable>
+              );
+            }}
+          />
         )}
       </ImageBackground>
     </SafeAreaView>
@@ -172,5 +185,34 @@ const styles = StyleSheet.create({
 
   loading: {
     marginTop: 30,
+  },
+  listaCarrossel: {
+    flexGrow: 0,
+    marginTop: 20,
+  },
+  carrossel: {
+    paddingHorizontal: 20,
+    gap: 16,
+    alignItems: "center",
+  },
+  cartaoJogo: {
+    width: 160,
+    alignItems: "center",
+  },
+  circuloJogo: {
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    borderWidth: 8,
+    backgroundColor: "#FFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tituloJogo: {
+    marginTop: 14,
+    fontFamily: "Poppins_600SemiBold",
+    fontSize: 16,
+    color: "#32538D",
+    textAlign: "center",
   },
 });

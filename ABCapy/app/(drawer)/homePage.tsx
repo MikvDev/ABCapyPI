@@ -160,7 +160,7 @@ export default function HomePage() {
         </Text>
 
         <Pressable style={styles.capyContainer} onPress={handleCapyPress}>
-          <CapyBusto source={getCapyImage(childData?.capy, equippedAccessory)} />
+          <CapyBusto source={getCapyImage(childData?.capy, equippedAccessory)} semCirculo />
         </Pressable>
 
         <Pressable
