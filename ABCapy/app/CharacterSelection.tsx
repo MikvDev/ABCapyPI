@@ -218,6 +218,7 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
   acoes: {
-    marginTop: 20,
+    marginTop: "auto",
+    marginBottom: 24,
   },
 });
