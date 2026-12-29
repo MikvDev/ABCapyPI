@@ -1,4 +1,4 @@
-import { Button } from "@/src/components/ui/Button";
+import { Button } from "@/src/components/ui/button";
 import { FadeInView } from "@/src/components/ui/FadeInView";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import api from "@/src/utils/api";
@@ -44,8 +44,6 @@ export default function SignUpParent() {
 
       await AsyncStorage.setItem("@ABCapy:token", token);
 
-      console.log("Login realizado!");
-      console.log("Token salvo!");
 
       router.replace("/homePage");
     } catch (error: any) {

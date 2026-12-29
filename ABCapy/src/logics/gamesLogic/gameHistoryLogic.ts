@@ -10,8 +10,6 @@ export const registrarPartida = async (
             starsEarned,
         });
 
-        console.log("STATUS GAME HISTORY:", response.status);
-        console.log("RESPOSTA GAME HISTORY:", response.data);
 
         return response.data;
     } catch (error: any) {

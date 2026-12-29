@@ -16,7 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Button } from "@/src/components/ui/Button";
+import { Button } from "@/src/components/ui/button";
 import { FadeInView } from "@/src/components/ui/FadeInView";
 import api from "@/src/utils/api";
 import logoImage from "../src/assets/images/small-logo.png";
@@ -48,7 +48,6 @@ export default function Register() {
         password: data.password,
       });
 
-      console.log("Cadastro realizado:", response.data);
       const token = response.data.token;
 
       if (!token) {
@@ -56,7 +55,6 @@ export default function Register() {
       }
 
       await AsyncStorage.setItem("@ABCapy:token", token);
-      console.log("TOKEN SALVO:", token);
 
       router.replace("/CharacterSelection");
     } catch (error: any) {

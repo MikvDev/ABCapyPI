@@ -34,7 +34,6 @@ export const useStory = (storyId?: string) => {
 
             const id = Number(storyId);
 
-            console.log("📖 STORY ID:", id);
 
             if (!id) return;
 
@@ -46,15 +45,9 @@ export const useStory = (storyId?: string) => {
                 `/stories/${id}`
             );
 
-            console.log(
-                "📡 STATUS HISTÓRIA:",
-                storyResponse.status
-            );
 
             const storyData = storyResponse.data;
 
-            console.log("📖 HISTÓRIA:", storyData);
-            console.log("📖 TÍTULO:", storyData.title);
 
             setStoryTitle(storyData.title || "");
 
@@ -66,10 +59,6 @@ export const useStory = (storyId?: string) => {
                 `/stories/${id}/pages`
             );
 
-            console.log(
-                "📡 STATUS PÁGINAS:",
-                pagesResponse.status
-            );
 
             const pagesData: StoryPageData[] =
                 pagesResponse.data;
@@ -80,10 +69,6 @@ export const useStory = (storyId?: string) => {
 
             setPages(orderedPages);
 
-            console.log(
-                "📚 PÁGINAS:",
-                orderedPages
-            );
 
             // ==========================================
             // BUSCAR HISTÓRICO
@@ -93,18 +78,10 @@ export const useStory = (storyId?: string) => {
                 "/stories/progress/me"
             );
 
-            console.log(
-                "📡 STATUS HISTÓRICO:",
-                historyResponse.status
-            );
 
             const historiesList =
                 historyResponse.data;
 
-            console.log(
-                "📡 RESPOSTA HISTÓRICO:",
-                historiesList
-            );
 
             const currentHistory =
                 historiesList.find(
@@ -134,34 +111,16 @@ export const useStory = (storyId?: string) => {
                     );
                 }
 
-                console.log(
-                    "✅ HISTÓRICO ENCONTRADO:",
-                    storyHistory
-                );
             } else {
-                console.log(
-                    "ℹ️ HISTÓRIA SEM HISTÓRICO"
-                );
 
                 setHistory(null);
                 setCurrentPageNumber(1);
             }
         } catch (error: any) {
-            console.log(
-                "❌ ERRO AO CARREGAR HISTÓRIA:",
-                error
-            );
+            console.error("Erro ao carregar história:", error);
 
             if (error.response) {
-                console.log(
-                    "STATUS:",
-                    error.response.status
-                );
 
-                console.log(
-                    "RESPOSTA:",
-                    error.response.data
-                );
             }
         } finally {
             setLoading(false);
@@ -224,10 +183,6 @@ export const useStory = (storyId?: string) => {
                 }
             );
         } catch (error) {
-            console.log(
-                "❌ ERRO AO FALAR:",
-                error
-            );
 
             setSpeaking(false);
         }
@@ -297,32 +252,17 @@ export const useStory = (storyId?: string) => {
                 starsEarned: starsToEarn,
             };
 
-            console.log(
-                "📡 SALVANDO HISTÓRICO:"
-            );
 
-            console.log(
-                "📦 DADOS DO HISTÓRICO:",
-                body
-            );
 
             const response = await api.post(
                 "/stories/progress",
                 body
             );
 
-            console.log(
-                "📡 STATUS CONCLUSÃO:",
-                response.status
-            );
 
             const updatedHistory =
                 response.data;
 
-            console.log(
-                "📡 RESPOSTA CONCLUSÃO:",
-                updatedHistory
-            );
 
             const newHistory: StoryHistory = {
                 id: updatedHistory.id,
@@ -342,30 +282,12 @@ export const useStory = (storyId?: string) => {
 
             setShowModal(true);
 
-            console.log(
-                "✅ HISTÓRIA CONCLUÍDA!"
-            );
 
-            console.log(
-                "⭐ ESTRELAS GANHAS:",
-                starsToEarn
-            );
         } catch (error: any) {
-            console.log(
-                "❌ ERRO AO CONCLUIR HISTÓRIA:",
-                error
-            );
+            console.error("Erro ao carregar história:", error);
 
             if (error.response) {
-                console.log(
-                    "STATUS:",
-                    error.response.status
-                );
 
-                console.log(
-                    "RESPOSTA:",
-                    error.response.data
-                );
             }
         } finally {
             setLoadingNext(false);

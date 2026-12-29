@@ -1,23 +1,25 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, StyleProp, ViewStyle } from "react-native";
 
 // 1. Componente Principal (Base do Card)
-export default function Card({ children, style }) {
+type CardProps = { children?: React.ReactNode; style?: StyleProp<ViewStyle> };
+
+export default function Card({ children, style }: CardProps) {
     return <View style={[styles.card, style]}>{children}</View>;
 }
 
 // 2. Subcomponente de Cabeçalho
-function CardHeader({ children, style }) {
+function CardHeader({ children, style }: CardProps) {
     return <View style={[styles.header, style]}>{children}</View>;
 }
 
 // 3. Subcomponente de Conteúdo
-function CardContent({ children, style }) {
+function CardContent({ children, style }: CardProps) {
     return <View style={[styles.content, style]}>{children}</View>;
 }
 
 // 4. Subcomponente de Rodapé
-function CardFooter({ children, style }) {
+function CardFooter({ children, style }: CardProps) {
     return <View style={[styles.footer, style]}>{children}</View>;
 }
 

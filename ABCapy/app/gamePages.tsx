@@ -115,14 +115,6 @@ const GamePages = () => {
               text={game.title}
               image={getImage(game.type)}
               onPress={() => {
-                console.log(
-                  "Jogo selecionado:",
-                  game.title,
-                  "ID:",
-                  game.id,
-                  "TYPE:",
-                  game.type,
-                );
 
                 router.push({
                   pathname: "/dificultyPages",

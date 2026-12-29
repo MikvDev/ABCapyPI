@@ -66,7 +66,7 @@ export default function Stories() {
           setCompletedStories(completed);
         }
       } catch (e) {
-        console.log("Erro ao carregar histórias:", e);
+        console.error("Erro ao carregar histórias:", e);
       }
     }
 

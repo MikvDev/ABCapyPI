@@ -16,8 +16,6 @@ const DificultyPages = () => {
     gameId?: string;
   }>();
 
-  console.log("JOGO:", game);
-  console.log("GAME ID:", gameId);
 
   const goToGame = (difficulty: "facil" | "medio" | "dificil") => {
     let pathname = "";

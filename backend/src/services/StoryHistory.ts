@@ -29,12 +29,13 @@ export const StoryHistoryService = {
         story,
         currentPage: data.currentPage,
         completed: data.completed ?? false,
-        starsEarned: data.starsEarned ?? 0,
+        starsEarned: starsToAdd,
       });
     } else {
       history.currentPage = data.currentPage;
       if (data.completed !== undefined) history.completed = data.completed;
-      if (data.starsEarned !== undefined) history.starsEarned += data.starsEarned;
+      // Estrelas do histórico acompanham exatamente as estrelas creditadas à criança
+      history.starsEarned += starsToAdd;
 
       history = await storyHistoryRepository.save(history);
     }

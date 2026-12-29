@@ -1,4 +1,4 @@
-import { Button } from "@/src/components/ui/Button";
+import { Button } from "@/src/components/ui/button";
 import api from "@/src/utils/api";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
@@ -40,7 +40,6 @@ export default function ChildName() {
         stars: 0,
       });
 
-      console.log("Criança criada:", response.data);
 
       // Salva em cache para a Home já carregar as informações atualizadas imediatamente
       if (response.data) {
