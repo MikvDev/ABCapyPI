@@ -14,9 +14,6 @@ import { Image } from "expo-image";
 import api from "@/src/utils/api";
 
 import HomeCard from "@/src/components/homeComponents/HomeCard";
-import DicasModal from "@/src/components/Dicas/DicasModal";
-import CapyAnimada from "@/src/components/homeComponents/CapyAnimada";
-import { CircleHelp } from "lucide-react-native";
 import Footer from "@/src/components/Footer/Footer";
 import { useTalkBack } from "@/src/context/TalkBackContext";
 
@@ -87,7 +84,6 @@ export default function HomePage() {
     childName: string;
     capy: string;
   } | null>(null);
-  const [mostrarDicas, setMostrarDicas] = useState(false);
   const [equippedAccessory, setEquippedAccessory] = useState<string | null>(
     null,
   );
@@ -163,13 +159,17 @@ export default function HomePage() {
           {childData?.childName ? `Olá, ${childData.childName}!` : "Olá!"}
         </Text>
 
-        <View style={styles.capyContainer}>
-          <CapyAnimada
+        <Pressable style={styles.capyContainer} onPress={handleCapyPress}>
+          <Image
             source={getCapyImage(childData?.capy, equippedAccessory)}
-            nome={childData?.childName}
-            onPress={handleCapyPress}
+            style={styles.capy}
+            contentFit="contain"
+            placeholder="L6G[x=00~q_3.x00_3%M?b?bIU%M"
+            placeholderContentFit="contain"
+            transition={200}
+            cachePolicy="memory-disk"
           />
-        </View>
+        </Pressable>
 
         <Pressable
           style={styles.menuButton}
@@ -181,19 +181,7 @@ export default function HomePage() {
         >
           <RNImage source={menu} style={styles.menuIcon} />
         </Pressable>
-
-        <Pressable
-          style={styles.ajudaButton}
-          onPress={() => setMostrarDicas(true)}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="Como jogar"
-        >
-          <CircleHelp color="#32538D" size={30} />
-        </Pressable>
       </ImageBackground>
-
-      <DicasModal visivel={mostrarDicas} onFechar={() => setMostrarDicas(false)} />
 
       <View style={styles.containerCards}>
         <Text style={styles.texto2}>O que vamos fazer?</Text>
@@ -272,6 +260,5 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   menuButton: { position: "absolute", top: 15, left: 15, zIndex: 10 },
-  ajudaButton: { position: "absolute", top: 15, right: 15, zIndex: 10 },
   menuIcon: { width: 31, height: 31, resizeMode: "contain" },
 });
