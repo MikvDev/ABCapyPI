@@ -136,6 +136,7 @@ export default function Register() {
           >
             {/* Nome do Responsável */}
             <View>
+              <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Nome do responsável</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -171,6 +172,7 @@ export default function Register() {
 
             {/* E-mail */}
             <View>
+              <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -208,6 +210,7 @@ export default function Register() {
 
             {/* Senha */}
             <View>
+              <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
               <Controller
                 control={control}
                 name="password"
@@ -232,6 +235,7 @@ export default function Register() {
 
             {/* Confirmar Senha */}
             <View>
+              <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Confirmar senha</Text>
               <Controller
                 control={control}
                 name="confirmPassword"

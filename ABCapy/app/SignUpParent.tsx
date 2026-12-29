@@ -124,6 +124,7 @@ export default function SignUpParent() {
             }}
           >
             {/* EMAIL */}
+            <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
             <View
               style={{
                 flexDirection: "row",
@@ -151,6 +152,7 @@ export default function SignUpParent() {
             </View>
 
             {/* SENHA */}
+            <Text style={{ color: "#333", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
             <PasswordField
               placeholder="Senha"
               value={password}
