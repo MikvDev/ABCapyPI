@@ -96,7 +96,7 @@ export default function SignUpParent() {
                 fontSize: 24,
                 fontWeight: "800",
                 textAlign: "center",
-                color: Themes.colors.primary,
+                color: "#32538D",
                 marginTop: 50,
               }}
             >
