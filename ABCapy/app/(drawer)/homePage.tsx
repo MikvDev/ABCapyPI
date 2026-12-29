@@ -27,6 +27,7 @@ import estrela from "../../src/assets/images/homeImages/estrela.png";
 import menu from "../../src/assets/images/homeImages/menu.png";
 
 const adventureImg = require("../../src/assets/charactersImages/AdventureCapy.png");
+const adventureAcenandoImg = require("../../src/assets/charactersImages/AdventureCapyAcenando.webp");
 const studentImg = require("../../src/assets/charactersImages/StudentCapy.png");
 
 const adventurePirateImg = require("../../src/assets/characterAccessories/capyUsingAcessories/1.png");
@@ -56,7 +57,7 @@ const ACCESSORY_NAMES: Record<string, string> = {
 
 const CAPY_AVATARS: Record<string, Record<string, any>> = {
   aventureira: {
-    base: adventureImg,
+    base: adventureAcenandoImg,
     farmer: adventureFarmerImg,
     pirate: adventurePirateImg,
     adventurer_hat: adventureHatImg,
