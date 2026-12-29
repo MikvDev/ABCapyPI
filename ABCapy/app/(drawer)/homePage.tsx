@@ -15,6 +15,7 @@ import api from "@/src/utils/api";
 
 import HomeCard from "@/src/components/homeComponents/HomeCard";
 import DicasModal from "@/src/components/Dicas/DicasModal";
+import CapyAnimada from "@/src/components/homeComponents/CapyAnimada";
 import { CircleHelp } from "lucide-react-native";
 import Footer from "@/src/components/Footer/Footer";
 import { useTalkBack } from "@/src/context/TalkBackContext";
@@ -162,17 +163,13 @@ export default function HomePage() {
           {childData?.childName ? `Olá, ${childData.childName}!` : "Olá!"}
         </Text>
 
-        <Pressable style={styles.capyContainer} onPress={handleCapyPress}>
-          <Image
+        <View style={styles.capyContainer}>
+          <CapyAnimada
             source={getCapyImage(childData?.capy, equippedAccessory)}
-            style={styles.capy}
-            contentFit="contain"
-            placeholder="L6G[x=00~q_3.x00_3%M?b?bIU%M"
-            placeholderContentFit="contain"
-            transition={200}
-            cachePolicy="memory-disk"
+            nome={childData?.childName}
+            onPress={handleCapyPress}
           />
-        </Pressable>
+        </View>
 
         <Pressable
           style={styles.menuButton}
