@@ -79,6 +79,8 @@ export default function CapyAnimada({ source, nome, onPress }: Props) {
         <Text style={styles.textoBalao}>Oi{nome ? `, ${nome}` : ""}!</Text>
       </Animated.View>
 
+      <View style={styles.sombra} />
+
       <Animated.View style={{ transform: [{ translateY: subir }, { scale: Animated.multiply(escala, esticar) }, { rotate: girar }] }}>
         <Image source={source} style={styles.imagem} contentFit="contain" transition={200} cachePolicy="memory-disk" />
       </Animated.View>
@@ -94,6 +96,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   imagem: { width: 150, height: 150 },
+  sombra: {
+    position: "absolute",
+    bottom: 4,
+    width: 90,
+    height: 14,
+    borderRadius: 999,
+    backgroundColor: "rgba(20, 40, 70, 0.22)",
+  },
   balao: {
     position: "absolute",
     top: -26,

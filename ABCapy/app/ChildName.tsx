@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import BackgroundImage from "../src/assets/images/bg-login.png";
+import CapySombra from "@/src/components/ui/CapySombra";
 
 export default function ChildName() {
   const [nome, setNome] = useState("");
@@ -76,16 +77,14 @@ export default function ChildName() {
         style={styles.background}
         resizeMode="cover"
       >
-        <View style={styles.circuloCentral}>
-          <Image
-            source={
-              personagemSelecionado === "aventureira"
-                ? require("../src/assets/charactersImages/AdventureCapy.png")
-                : require("../src/assets/charactersImages/StudentCapy.png")
-            }
-            style={styles.imagemPersonagem}
-          />
-        </View>
+        <CapySombra
+          source={
+            personagemSelecionado === "aventureira"
+              ? require("../src/assets/charactersImages/AdventureCapy.png")
+              : require("../src/assets/charactersImages/StudentCapy.png")
+          }
+          style={styles.capyNome}
+        />
 
         <Text style={styles.titulo}>Digite seu nome</Text>
 
@@ -129,6 +128,10 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 
+  capyNome: {
+    width: 200,
+    height: 220,
+  },
   circuloCentral: {
     width: 150,
     height: 150,

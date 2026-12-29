@@ -1,4 +1,5 @@
 import { Button } from "@/src/components/ui/button";
+import CapySombra from "@/src/components/ui/CapySombra";
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -115,9 +116,7 @@ export default function CharacterSelection() {
           scrollEventThrottle={16}
           renderItem={({ item }) => (
             <View style={[styles.cartao, { width }]}>
-              <View style={[styles.circulo, { borderColor: COR_SELECIONADA }]}>
-                <Image source={item.imagem} style={styles.imagemPersonagem} />
-              </View>
+              <CapySombra source={item.imagem} style={styles.capyCarrossel} />
               <Text style={styles.nomePersonagem}>{item.nome}</Text>
               <Text style={styles.frase}>{item.frase}</Text>
             </View>
@@ -182,6 +181,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 30,
+  },
+  capyCarrossel: {
+    width: 220,
+    height: 240,
   },
   circulo: {
     width: 220,
