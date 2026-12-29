@@ -3,12 +3,15 @@ import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
+  FlatList,
   Image,
   ImageSourcePropType,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,32 +22,38 @@ type CapyKey = "aventureira" | "sabida";
 const PERSONAGENS: {
   key: CapyKey;
   nome: string;
+  frase: string;
   imagem: ImageSourcePropType;
 }[] = [
   {
     key: "aventureira",
     nome: "Capivara aventureira",
+    frase: "Pronta para explorar o mundo!",
     imagem: require("../src/assets/charactersImages/AdventureCapy.png"),
   },
   {
     key: "sabida",
     nome: "Capivara sabida",
+    frase: "Adora aprender letrinhas e números!",
     imagem: require("../src/assets/charactersImages/StudentCapy.png"),
   },
 ];
 
+const COR_TITULO = "#32538D";
 const COR_SELECIONADA = "#2575B7";
 const COR_PADRAO = "#93CCF7";
+const INDICE_INICIAL = 1; // capivara sabida
 
-// Mão com movimento de toque, mostrada só até a criança tocar pela primeira vez
-function DicaToque() {
+// Mão que balança para os lados, indicando que dá para arrastar
+function DicaArrastar() {
   const movimento = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const animacao = Animated.loop(
       Animated.sequence([
-        Animated.timing(movimento, { toValue: -8, duration: 500, useNativeDriver: true }),
-        Animated.timing(movimento, { toValue: 0, duration: 500, useNativeDriver: true }),
+        Animated.timing(movimento, { toValue: -18, duration: 600, useNativeDriver: true }),
+        Animated.timing(movimento, { toValue: 18, duration: 1200, useNativeDriver: true }),
+        Animated.timing(movimento, { toValue: 0, duration: 600, useNativeDriver: true }),
       ])
     );
     animacao.start();
@@ -52,25 +61,32 @@ function DicaToque() {
   }, [movimento]);
 
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[styles.dica, { transform: [{ translateY: movimento }] }]}
-    >
+    <Animated.View pointerEvents="none" style={[styles.dica, { transform: [{ translateX: movimento }] }]}>
       <Image source={require("../src/assets/images/hand-tap.png")} style={styles.imagemMao} />
     </Animated.View>
   );
 }
 
 export default function CharacterSelection() {
-  const [personagem, setPersonagem] = useState<CapyKey>("sabida");
+  const { width } = useWindowDimensions();
+  const listaRef = useRef<FlatList<(typeof PERSONAGENS)[number]>>(null);
+  const [indice, setIndice] = useState(INDICE_INICIAL);
   const [mostrarDica, setMostrarDica] = useState(true);
 
-  const escolher = (key: CapyKey) => {
-    setPersonagem(key);
-    setMostrarDica(false);
+  useEffect(() => {
+    listaRef.current?.scrollToIndex({ index: INDICE_INICIAL, animated: false });
+  }, []);
+
+  // Atualiza a escolha enquanto a lista rola (funciona com toque e com roda do mouse na web)
+  const aoRolar = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const novo = Math.round(e.nativeEvent.contentOffset.x / width);
+    setIndice((atual) => (atual === novo ? atual : novo));
+    if (novo !== INDICE_INICIAL) setMostrarDica(false);
   };
 
-  const selecionado = PERSONAGENS.find((p) => p.key === personagem) ?? PERSONAGENS[1];
+  const aoComecarArrastar = () => setMostrarDica(false);
+
+  const personagem = PERSONAGENS[indice] ?? PERSONAGENS[INDICE_INICIAL];
 
   return (
     <SafeAreaView style={styles.container}>
@@ -83,43 +99,47 @@ export default function CharacterSelection() {
         <ArrowLeft color="#333" size={26} />
       </Pressable>
 
-      <Text style={styles.titulo}>Escolha seu Personagem</Text>
+      <Text style={styles.titulo}>Escolha seu personagem</Text>
 
-      <View style={styles.linha}>
-        {PERSONAGENS.map((p) => {
-          const ativo = p.key === personagem;
-          return (
-            <TouchableOpacity
-              key={p.key}
-              onPress={() => escolher(p.key)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: ativo }}
-              accessibilityLabel={p.nome}
-              style={{ opacity: ativo ? 1 : 0.6 }}
-            >
-              <View
-                style={[
-                  styles.circuloOpcao,
-                  { borderColor: ativo ? COR_SELECIONADA : COR_PADRAO },
-                ]}
-              >
-                <Image source={p.imagem} style={styles.imagemPersonagem} />
+      <View style={{ width, height: 330 }}>
+        <FlatList
+          ref={listaRef}
+          data={PERSONAGENS}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item) => item.key}
+          getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+          onScroll={aoRolar}
+          onScrollBeginDrag={aoComecarArrastar}
+          scrollEventThrottle={16}
+          renderItem={({ item }) => (
+            <View style={[styles.cartao, { width }]}>
+              <View style={[styles.circulo, { borderColor: COR_SELECIONADA }]}>
+                <Image source={item.imagem} style={styles.imagemPersonagem} />
               </View>
+              <Text style={styles.nomePersonagem}>{item.nome}</Text>
+              <Text style={styles.frase}>{item.frase}</Text>
+            </View>
+          )}
+        />
 
-              {mostrarDica && p.key !== personagem && <DicaToque />}
-
-              <Text style={[styles.nomePersonagem, ativo && styles.nomeSelecionado]}>
-                {p.nome}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
       </View>
 
-      <Text style={styles.titulo}>Seu personagem</Text>
+      <View style={styles.indicadores}>
+        {PERSONAGENS.map((p, i) => (
+          <View
+            key={p.key}
+            style={[
+              styles.bolinha,
+              i === indice ? styles.bolinhaAtiva : { backgroundColor: COR_PADRAO },
+            ]}
+          />
+        ))}
+      </View>
 
-      <View style={styles.circuloCentral}>
-        <Image source={selecionado.imagem} style={styles.imagemPersonagemCentral} />
+      <View style={styles.faixaDica}>
+        {mostrarDica && <DicaArrastar />}
       </View>
 
       <View style={styles.acoes}>
@@ -128,7 +148,7 @@ export default function CharacterSelection() {
           onPress={() =>
             router.push({
               pathname: "/ChildName",
-              params: { personagem },
+              params: { personagem: personagem.key },
             })
           }
         />
@@ -139,11 +159,10 @@ export default function CharacterSelection() {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
-    alignItems: "center",
-    backgroundColor: "#E2F2FD",
     flex: 1,
-    gap: 16,
+    backgroundColor: "#E2F2FD",
+    alignItems: "center",
+    paddingTop: 20,
   },
   botaoVoltar: {
     position: "absolute",
@@ -153,30 +172,52 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   titulo: {
-    fontSize: 18,
-    marginVertical: 15,
-    fontWeight: "600",
-    color: "#000",
+    fontSize: 22,
+    fontWeight: "800",
+    color: COR_TITULO,
+    marginTop: 40,
+    marginBottom: 10,
   },
-  linha: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    width: "100%",
-  },
-  circuloOpcao: {
-    width: 148,
-    height: 145,
-    justifyContent: "flex-end",
+  cartao: {
     alignItems: "center",
-    borderRadius: 75,
+    justifyContent: "center",
+    paddingHorizontal: 30,
+  },
+  circulo: {
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    borderWidth: 10,
     backgroundColor: "#FFF",
     overflow: "hidden",
-    borderWidth: 10,
+    justifyContent: "flex-end",
+    alignItems: "center",
+  },
+  imagemPersonagem: {
+    width: "85%",
+    height: "85%",
+    resizeMode: "contain",
+  },
+  nomePersonagem: {
+    marginTop: 20,
+    fontSize: 22,
+    fontWeight: "800",
+    color: COR_TITULO,
+    textAlign: "center",
+  },
+  frase: {
+    marginTop: 6,
+    fontSize: 15,
+    color: "#4A5F82",
+    textAlign: "center",
+  },
+  faixaDica: {
+    height: 56,
+    marginTop: 8,
+    alignItems: "center",
+    justifyContent: "center",
   },
   dica: {
-    position: "absolute",
-    right: -2,
-    top: 80,
     width: 56,
     height: 56,
     alignItems: "center",
@@ -187,35 +228,20 @@ const styles = StyleSheet.create({
     height: 56,
     resizeMode: "contain",
   },
-  nomePersonagem: {
-    textAlign: "center",
-    marginTop: 5,
-    fontWeight: "500",
-  },
-  nomeSelecionado: {
-    fontWeight: "700",
-    color: COR_SELECIONADA,
-  },
-  imagemPersonagem: {
-    width: "90%",
-    height: "90%",
-    resizeMode: "contain",
-  },
-  circuloCentral: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    overflow: "hidden",
-    justifyContent: "flex-end",
-    backgroundColor: "#FFF",
+  indicadores: {
+    flexDirection: "row",
     alignItems: "center",
-    borderWidth: 6,
-    borderColor: COR_SELECIONADA,
+    gap: 8,
+    marginTop: 4,
   },
-  imagemPersonagemCentral: {
-    width: "80%",
-    height: "80%",
-    resizeMode: "contain",
+  bolinha: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  bolinhaAtiva: {
+    width: 26,
+    backgroundColor: COR_SELECIONADA,
   },
   acoes: {
     marginTop: "auto",

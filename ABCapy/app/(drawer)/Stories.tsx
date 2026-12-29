@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     marginRight: 47,
   },
   titulo: {
-    color: AZUL,
+    color: "#32538D",
     fontFamily: "Poppins_700Bold",
     fontSize: 16,
     textAlign: "center",

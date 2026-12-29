@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: 24,
     fontWeight: "900",
-    color: "#1565C0",
+    color: "#32538D",
     marginBottom: 25,
   },
 
