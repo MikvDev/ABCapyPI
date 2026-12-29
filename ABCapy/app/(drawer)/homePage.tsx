@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { router, useNavigation, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image } from "expo-image";
+import CapyBusto from "@/src/components/ui/CapyBusto";
 import api from "@/src/utils/api";
 
 import HomeCard from "@/src/components/homeComponents/HomeCard";
@@ -160,15 +160,7 @@ export default function HomePage() {
         </Text>
 
         <Pressable style={styles.capyContainer} onPress={handleCapyPress}>
-          <Image
-            source={getCapyImage(childData?.capy, equippedAccessory)}
-            style={styles.capy}
-            contentFit="contain"
-            placeholder="L6G[x=00~q_3.x00_3%M?b?bIU%M"
-            placeholderContentFit="contain"
-            transition={200}
-            cachePolicy="memory-disk"
-          />
+          <CapyBusto source={getCapyImage(childData?.capy, equippedAccessory)} />
         </Pressable>
 
         <Pressable

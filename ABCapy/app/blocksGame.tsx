@@ -61,7 +61,17 @@ const Pino = ({ cores, largura, altura }: { cores: [string, string]; largura: nu
   </View>
 );
 
-const Bloquinho = ({ cor, onPress, pequeno = false }: { cor: Cor; onPress?: () => void; pequeno?: boolean }) => {
+const Bloquinho = ({
+  cor,
+  onPress,
+  pequeno = false,
+  pinos = true,
+}: {
+  cor: Cor;
+  onPress?: () => void;
+  pequeno?: boolean;
+  pinos?: boolean;
+}) => {
   const c = CORES[cor];
   const largura = pequeno ? 64 : LARGURA_BLOCO;
   const alturaFace = pequeno ? 26 : 40;
@@ -76,11 +86,13 @@ const Bloquinho = ({ cor, onPress, pequeno = false }: { cor: Cor; onPress?: () =
       accessibilityLabel={onPress ? `Bloco ${c.nome}` : undefined}
       style={({ pressed }) => [{ opacity: pressed && onPress ? 0.85 : 1 }]}
     >
-      <View style={[styles.studs, { width: largura }]}>
-        {[0, 1, 2].map((i) => (
-          <Pino key={i} cores={c.pino} largura={tamanhoPino} altura={tamanhoPino / 2} />
-        ))}
-      </View>
+      {pinos && (
+        <View style={[styles.studs, { width: largura }]}>
+          {[0, 1, 2].map((i) => (
+            <Pino key={i} cores={c.pino} largura={tamanhoPino} altura={tamanhoPino / 2} />
+          ))}
+        </View>
+      )}
       <View style={[styles.corpo, { width: largura }]}>
         <View style={{ height: alturaTopo, backgroundColor: c.topo, borderTopLeftRadius: 6, borderTopRightRadius: 6 }} />
         <LinearGradient
@@ -138,8 +150,9 @@ const BlocksGame = () => {
             <Text style={styles.vazio}>Sua torre está vazia</Text>
           ) : (
             <Pressable onPress={remover} accessibilityRole="button" accessibilityLabel="Tirar o bloco de cima" style={styles.torre}>
-              {torre.map((cor, i) => (
-                <Bloquinho key={`${i}-${cor}`} cor={cor} />
+              {/* O último bloco colocado fica no topo; só ele mostra os pinos */}
+              {[...torre].reverse().map((cor, i) => (
+                <Bloquinho key={`${torre.length - i}-${cor}`} cor={cor} pinos={i === 0} />
               ))}
             </Pressable>
           )}
