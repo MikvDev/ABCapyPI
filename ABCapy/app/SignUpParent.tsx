@@ -108,6 +108,7 @@ export default function SignUpParent() {
                 textAlign: "center",
                 fontSize: 12,
                 fontWeight: "700",
+                color: "#4A5F82",
               }}
             >
               Entre para continuar sua jornada!

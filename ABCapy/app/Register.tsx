@@ -119,6 +119,7 @@ export default function Register() {
                 textAlign: "center",
                 fontSize: 12,
                 fontWeight: "800",
+                color: "#4A5F82",
               }}
             >
               Junte-se à aventura com a Capy
