@@ -63,6 +63,9 @@ const GamePages = () => {
       case "equality":
         return jogo3;
 
+      case "blocks":
+        return jogo1;
+
       default:
         return jogo1;
     }
@@ -115,6 +118,13 @@ const GamePages = () => {
               text={game.title}
               image={getImage(game.type)}
               onPress={() => {
+                if (game.type === "blocks") {
+                  router.push({
+                    pathname: "/blocksGame",
+                    params: { gameId: game.id.toString() },
+                  });
+                  return;
+                }
 
                 router.push({
                   pathname: "/dificultyPages",
