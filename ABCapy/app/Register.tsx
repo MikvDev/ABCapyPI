@@ -107,6 +107,7 @@ export default function Register() {
                 fontSize: 24,
                 fontWeight: "800",
                 textAlign: "center",
+                color: Themes.colors.primary,
                 marginTop: 50,
               }}
             >

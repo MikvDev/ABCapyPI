@@ -96,6 +96,7 @@ export default function SignUpParent() {
                 fontSize: 24,
                 fontWeight: "800",
                 textAlign: "center",
+                color: Themes.colors.primary,
                 marginTop: 50,
               }}
             >
@@ -118,8 +119,8 @@ export default function SignUpParent() {
             delay={200}
             style={{
               flexDirection: "column",
-              gap: 20,
-              marginTop: 50,
+              gap: 12,
+              marginTop: 30,
               width: "85%",
             }}
           >
