@@ -3,6 +3,7 @@ import { View, Text, Pressable, ImageBackground, StyleSheet } from "react-native
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 import Header from "@/src/components/Header/Header";
 import { useTalkBack } from "@/src/context/TalkBackContext";
@@ -10,23 +11,63 @@ import wallpaper2 from "../src/assets/images/gameImages/wallpaper2.png";
 
 type Cor = "azul" | "amarelo" | "verde" | "vermelho";
 
-// Paleta do bloquinho (topo, face, base) inspirada no estilo LEGO do onboarding
-const CORES: Record<Cor, { nome: string; topo: string; face: string; base: string }> = {
-  azul: { nome: "Azul", topo: "#38bdf8", face: "#0ea5e9", base: "#075985" },
-  amarelo: { nome: "Amarelo", topo: "#fde047", face: "#eab308", base: "#a16207" },
-  verde: { nome: "Verde", topo: "#4ade80", face: "#16a34a", base: "#14532d" },
-  vermelho: { nome: "Vermelho", topo: "#f87171", face: "#dc2626", base: "#7f1d1d" },
+// Paleta e degradês inspirados no onboarding LEGO (faces, topo escuro e base)
+const CORES: Record<
+  Cor,
+  { nome: string; topo: string; face: [string, string, string]; base: string; pino: [string, string] }
+> = {
+  azul: {
+    nome: "Azul",
+    topo: "#38bdf8",
+    face: ["#0ea5e9", "#0284c7", "#0369a1"],
+    base: "#075985",
+    pino: ["#7dd3fc", "#0369a1"],
+  },
+  amarelo: {
+    nome: "Amarelo",
+    topo: "#fde047",
+    face: ["#facc15", "#eab308", "#ca8a04"],
+    base: "#a16207",
+    pino: ["#fef08a", "#ca8a04"],
+  },
+  verde: {
+    nome: "Verde",
+    topo: "#5eead4",
+    face: ["#14b8a6", "#0d9488", "#0f766e"],
+    base: "#115e59",
+    pino: ["#99f6e4", "#0f766e"],
+  },
+  vermelho: {
+    nome: "Vermelho",
+    topo: "#fca5a5",
+    face: ["#ef4444", "#dc2626", "#b91c1c"],
+    base: "#7f1d1d",
+    pino: ["#fecaca", "#b91c1c"],
+  },
 };
 
 const PALETA: Cor[] = ["azul", "amarelo", "verde", "vermelho"];
 const MAX_BLOCOS = 8;
 const LARGURA_BLOCO = 150;
 
+const Pino = ({ cores, largura, altura }: { cores: [string, string]; largura: number; altura: number }) => (
+  <View style={[styles.pinoSombra, { width: largura, height: altura }]}>
+    <LinearGradient
+      colors={cores}
+      start={{ x: 0.2, y: 0 }}
+      end={{ x: 0.8, y: 1 }}
+      style={[styles.pino, { width: largura, height: altura, borderRadius: altura }]}
+    />
+  </View>
+);
+
 const Bloquinho = ({ cor, onPress, pequeno = false }: { cor: Cor; onPress?: () => void; pequeno?: boolean }) => {
   const c = CORES[cor];
   const largura = pequeno ? 64 : LARGURA_BLOCO;
   const alturaFace = pequeno ? 26 : 40;
-  const tamanhoStud = pequeno ? 10 : 16;
+  const alturaTopo = pequeno ? 4 : 8;
+  const alturaBase = pequeno ? 6 : 10;
+  const tamanhoPino = pequeno ? 12 : 18;
   return (
     <Pressable
       onPress={onPress}
@@ -37,21 +78,19 @@ const Bloquinho = ({ cor, onPress, pequeno = false }: { cor: Cor; onPress?: () =
     >
       <View style={[styles.studs, { width: largura }]}>
         {[0, 1, 2].map((i) => (
-          <View
-            key={i}
-            style={{
-              width: tamanhoStud,
-              height: tamanhoStud / 2,
-              borderRadius: tamanhoStud,
-              backgroundColor: c.topo,
-              borderWidth: 1,
-              borderColor: "rgba(0,0,0,0.15)",
-            }}
-          />
+          <Pino key={i} cores={c.pino} largura={tamanhoPino} altura={tamanhoPino / 2} />
         ))}
       </View>
-      <View style={[styles.face, { width: largura, height: alturaFace, backgroundColor: c.face }]} />
-      <View style={{ width: largura, height: pequeno ? 6 : 10, backgroundColor: c.base, borderBottomLeftRadius: 6, borderBottomRightRadius: 6 }} />
+      <View style={[styles.corpo, { width: largura }]}>
+        <View style={{ height: alturaTopo, backgroundColor: c.topo, borderTopLeftRadius: 6, borderTopRightRadius: 6 }} />
+        <LinearGradient
+          colors={c.face}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={{ height: alturaFace }}
+        />
+        <View style={{ height: alturaBase, backgroundColor: c.base, borderBottomLeftRadius: 6, borderBottomRightRadius: 6 }} />
+      </View>
     </Pressable>
   );
 };
@@ -145,8 +184,22 @@ const styles = StyleSheet.create({
   torre: { alignItems: "center", justifyContent: "flex-end" },
   vazio: { fontFamily: "Poppins_500Medium", fontSize: 15, color: "#4A5F82", marginBottom: 80 },
   contador: { marginTop: 10, fontFamily: "Poppins_500Medium", fontSize: 14, color: "#4A5F82" },
-  studs: { flexDirection: "row", justifyContent: "space-around", paddingHorizontal: 8 },
-  face: { borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  studs: { flexDirection: "row", justifyContent: "space-around", paddingHorizontal: 8, marginBottom: -2 },
+  pinoSombra: {
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  pino: { borderWidth: 1, borderColor: "rgba(255,255,255,0.4)" },
+  corpo: {
+    shadowColor: "#000",
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
   paleta: {
     flexDirection: "row",
     justifyContent: "space-around",
