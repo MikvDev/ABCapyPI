@@ -129,7 +129,9 @@ export default function SignUpParent() {
                 flexDirection: "row",
                 alignItems: "center",
                 backgroundColor: "#fff",
-                borderRadius: 10,
+                borderRadius: 14,
+                borderWidth: 2,
+                borderColor: "#CFE6F7",
                 paddingHorizontal: 15,
               }}
             >
