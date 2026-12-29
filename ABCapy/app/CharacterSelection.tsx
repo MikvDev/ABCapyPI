@@ -1,5 +1,4 @@
 import { Button } from "@/src/components/ui/button";
-import CapySombra from "@/src/components/ui/CapySombra";
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -116,7 +115,7 @@ export default function CharacterSelection() {
           scrollEventThrottle={16}
           renderItem={({ item }) => (
             <View style={[styles.cartao, { width }]}>
-              <CapySombra source={item.imagem} style={styles.capyCarrossel} />
+              <Image source={item.imagem} style={styles.capyCarrossel} resizeMode="contain" />
               <Text style={styles.nomePersonagem}>{item.nome}</Text>
               <Text style={styles.frase}>{item.frase}</Text>
             </View>
