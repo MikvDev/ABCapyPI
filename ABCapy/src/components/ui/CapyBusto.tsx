@@ -24,6 +24,8 @@ export default function CapyBusto({
   style,
   onPress,
 }: Props) {
+  const imagem = tamanho * 1.6;
+
   return (
     <Pressable
       onPress={onPress}
@@ -38,7 +40,17 @@ export default function CapyBusto({
       <Image
         source={source}
         resizeMode="contain"
-        style={semCirculo ? styles.imagemCompleta : styles.imagemRecortada(tamanho)}
+        style={
+          semCirculo
+            ? styles.imagemCompleta
+            : {
+                position: "absolute",
+                width: imagem,
+                height: imagem,
+                left: (tamanho - imagem) / 2,
+                top: -imagem * 0.04,
+              }
+        }
         accessibilityIgnoresInvertColors
       />
     </Pressable>
@@ -60,15 +72,5 @@ const styles = StyleSheet.create({
   imagemCompleta: {
     width: "100%",
     height: "100%",
-  },
-  imagemRecortada: (tamanho: number) => {
-    const imagem = tamanho * 1.6;
-    return {
-      position: "absolute" as const,
-      width: imagem,
-      height: imagem,
-      left: (tamanho - imagem) / 2,
-      top: -imagem * 0.04,
-    };
   },
 });
