@@ -15,7 +15,7 @@ const Recompensa = ({ imagem, quantidade }: Props) => {
     <View style = {{left:10}}>
       <View style={styles.container}>
         <View style={styles.btn}>
-          <Image source={imagem} />
+          <Image source={imagem} style={styles.estrela} />
           <Text style={styles.text}>{quantidade}</Text>
         </View>
       </View>
@@ -35,13 +35,24 @@ const styles = StyleSheet.create({
     top: 30,
   },
   text: {
-    fontWeight: "bold",
-    color: "#297AB8",
-    fontSize: 20,
+    fontFamily: "Poppins_700Bold",
+    color: "#1F5F94",
+    fontSize: 24,
+    lineHeight: 28,
+    includeFontPadding: false,
+  },
+
+  estrela: {
+    width: 22,
+    height: 22,
+    resizeMode: "contain",
   },
 
   btn: {
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
     width: 60,
     height: 60,
     backgroundColor: "#E1F2FF",

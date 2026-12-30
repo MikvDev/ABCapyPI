@@ -120,7 +120,9 @@ export default function Stories() {
 
         <ScrollView showsVerticalScrollIndicator={false}>
           <View style={styles.container}>
-            <Text style={styles.text1}>Se aventure por essas histórias</Text>
+            <Text style={styles.text1} numberOfLines={1} adjustsFontSizeToFit>
+              Se aventure por essas histórias
+            </Text>
           </View>
 
           <View style={styles.conteudo}>
@@ -134,10 +136,9 @@ export default function Stories() {
                 style={[
                   styles.btnContainer,
                   { top: -30, right: "64%" },
-                  !historiaLiberada(2) && styles.bloqueado,
                 ]}
               >
-                <Botao image={a} onPress={() => abrirHistoria(2)} />
+                <Botao image={a} onPress={() => abrirHistoria(2)} bloqueado={!historiaLiberada(2)} />
                 <Recompensa quantidade={5} imagem={starStory} />
               </View>
 
@@ -146,10 +147,9 @@ export default function Stories() {
                 style={[
                   styles.btnContainer,
                   { top: 185, left: "50%" },
-                  !historiaLiberada(3) && styles.bloqueado,
                 ]}
               >
-                <Botao image={b} onPress={() => abrirHistoria(3)} />
+                <Botao image={b} onPress={() => abrirHistoria(3)} bloqueado={!historiaLiberada(3)} />
                 <Recompensa quantidade={5} imagem={starStory} />
               </View>
 
@@ -158,10 +158,9 @@ export default function Stories() {
                 style={[
                   styles.btnContainer,
                   { top: 340, right: "75%" },
-                  !historiaLiberada(4) && styles.bloqueado,
                 ]}
               >
-                <Botao image={c} onPress={() => abrirHistoria(4)} />
+                <Botao image={c} onPress={() => abrirHistoria(4)} bloqueado={!historiaLiberada(4)} />
                 <Recompensa quantidade={5} imagem={starStory} />
               </View>
 
@@ -170,10 +169,9 @@ export default function Stories() {
                 style={[
                   styles.btnContainer,
                   { top: 480, left: "55%" },
-                  !historiaLiberada(5) && styles.bloqueado,
                 ]}
               >
-                <Botao image={d} onPress={() => abrirHistoria(5)} />
+                <Botao image={d} onPress={() => abrirHistoria(5)} bloqueado={!historiaLiberada(5)} />
                 <Recompensa quantidade={5} imagem={starStory} />
               </View>
 
@@ -182,10 +180,9 @@ export default function Stories() {
                 style={[
                   styles.btnContainer,
                   { top: 650, right: "75%" },
-                  !historiaLiberada(6) && styles.bloqueado,
                 ]}
               >
-                <Botao image={e} onPress={() => abrirHistoria(6)} />
+                <Botao image={e} onPress={() => abrirHistoria(6)} bloqueado={!historiaLiberada(6)} />
                 <Recompensa quantidade={5} imagem={starStory} />
               </View>
 
@@ -194,10 +191,9 @@ export default function Stories() {
                 style={[
                   styles.btnContainer,
                   { top: 800, left: "55%" },
-                  !historiaLiberada(7) && styles.bloqueado,
                 ]}
               >
-                <Botao image={f} onPress={() => abrirHistoria(7)} />
+                <Botao image={f} onPress={() => abrirHistoria(7)} bloqueado={!historiaLiberada(7)} />
                 <Recompensa quantidade={5} imagem={starStory} />
               </View>
 
@@ -206,10 +202,9 @@ export default function Stories() {
                 style={[
                   styles.btnContainer,
                   { top: 950, right: "75%" },
-                  !historiaLiberada(8) && styles.bloqueado,
                 ]}
               >
-                <Botao image={g} onPress={() => abrirHistoria(8)} />
+                <Botao image={g} onPress={() => abrirHistoria(8)} bloqueado={!historiaLiberada(8)} />
                 <Recompensa quantidade={5} imagem={starStory} />
               </View>
             </View>
@@ -224,7 +219,8 @@ export default function Stories() {
 
 const styles = StyleSheet.create({
   container: {
-    width: 300,
+    width: "100%",
+    paddingHorizontal: 12,
     alignSelf: "center",
     marginTop: 15,
     alignItems: "center",
@@ -233,7 +229,7 @@ const styles = StyleSheet.create({
   text1: {
     color: "#297AB8",
     fontFamily: "Poppins_700Bold",
-    fontSize: 25,
+    fontSize: 22,
     textAlign: "center",
     bottom: -10,
   },
@@ -264,10 +260,5 @@ const styles = StyleSheet.create({
 
   btnContainer: {
     position: "absolute",
-  },
-
-  // Estilo visual para dar opacidade às histórias bloqueadas
-  bloqueado: {
-    opacity: 0.5,
   },
 });
