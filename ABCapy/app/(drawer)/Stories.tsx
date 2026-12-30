@@ -182,7 +182,6 @@ export default function Stories() {
     navigation.dispatch({ type: "OPEN_DRAWER" });
   };
 
-  const totalConcluidas = TRILHA.filter((h) => historiaConcluida(h.id)).length;
   const idAtual = TRILHA.find((h) => historiaLiberada(h.id) && !historiaConcluida(h.id))?.id;
 
   return (
@@ -191,12 +190,6 @@ export default function Stories() {
         <Pressable onPress={openMenu} style={styles.botaoMenu} accessibilityLabel="Abrir menu">
           <Image source={menu} style={styles.menuIcon} />
         </Pressable>
-        <View style={styles.cabecalho}>
-          <Text style={styles.titulo}>Se aventure por essas histórias</Text>
-          <Text style={styles.progresso}>
-            {totalConcluidas} de {TRILHA.length} concluídas
-          </Text>
-        </View>
       </View>
 
       <ScrollView
@@ -205,6 +198,8 @@ export default function Stories() {
         onScrollBeginDrag={esconderMao}
       >
         <View style={{ height: alturaTrilha, width: "100%" }}>
+          <Text style={styles.tituloTrilha}>Se aventure por essas histórias</Text>
+
           <Svg width={width} height={alturaTrilha} style={StyleSheet.absoluteFill}>
             <Path d={caminho} stroke={CINZA} strokeWidth={14} fill="none" strokeLinecap="round" />
           </Svg>
@@ -305,21 +300,15 @@ const styles = StyleSheet.create({
     height: 31,
     resizeMode: "contain",
   },
-  cabecalho: {
-    flex: 1,
-    alignItems: "center",
-    marginRight: 47,
-  },
-  titulo: {
+  tituloTrilha: {
+    position: "absolute",
+    top: 24,
+    left: 0,
+    right: 0,
     color: "#32538D",
     fontFamily: "Poppins_700Bold",
-    fontSize: 16,
+    fontSize: 20,
     textAlign: "center",
-  },
-  progresso: {
-    color: "#555",
-    fontSize: 13,
-    marginTop: 2,
   },
   noContainer: {
     position: "absolute",
