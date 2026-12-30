@@ -2,6 +2,7 @@ import React from "react";
 import {
   ImageBackground,
   View,
+  Image,
   TextInput,
   Text,
   Alert,
@@ -21,6 +22,7 @@ import { PasswordField } from "@/src/components/ui/PasswordField";
 import { Themes } from "@/src/global";
 import { FadeInView } from "@/src/components/ui/FadeInView";
 import api from "@/src/utils/api";
+import logoImage from "../src/assets/images/small-logo.png";
 import BackgroundImage from "../src/assets/images/bg-login.png";
 
 
@@ -92,13 +94,21 @@ export default function Register() {
           }}
         >
           <FadeInView style={{ alignItems: "center" }}>
+            <Image
+              source={logoImage}
+              style={{
+                width: 72,
+                height: 72,
+              }}
+            />
+
             <Text
               style={{
                 fontSize: 24,
                 fontFamily: "Fredoka_700Bold",
                 textAlign: "center",
                 color: "#32538D",
-                marginTop: 0,
+                marginTop: 50,
               }}
             >
               CADASTRO
@@ -123,12 +133,12 @@ export default function Register() {
               flexDirection: "column",
               gap: 16,
               marginTop: 30,
-              width: "85%",
+              width: "100%",
             }}
           >
             {/* Nome do Responsável */}
             <View>
-              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, textAlign: "center" }}>Nome do responsável</Text>
+              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Nome do responsável</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -164,7 +174,7 @@ export default function Register() {
 
             {/* E-mail */}
             <View>
-              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, textAlign: "center" }}>Email</Text>
+              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -202,7 +212,7 @@ export default function Register() {
 
             {/* Senha */}
             <View>
-              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, textAlign: "center" }}>Senha</Text>
+              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
               <Controller
                 control={control}
                 name="password"
@@ -227,7 +237,7 @@ export default function Register() {
 
             {/* Confirmar Senha */}
             <View>
-              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, textAlign: "center" }}>Confirmar senha</Text>
+              <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Confirmar senha</Text>
               <Controller
                 control={control}
                 name="confirmPassword"

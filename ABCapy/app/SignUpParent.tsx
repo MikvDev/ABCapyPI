@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowLeft, Mail } from "lucide-react-native";
 import BackgroundImage from "../src/assets/images/bg-login.png";
+import SmallLogo from "../src/assets/images/SmallLogo.svg";
 
 export default function SignUpParent() {
   const [email, setEmail] = useState("");
@@ -88,13 +89,15 @@ export default function SignUpParent() {
               alignItems: "center",
             }}
           >
-                        <Text
+            <SmallLogo width={100} height={100} />
+
+            <Text
               style={{
                 fontSize: 24,
                 fontFamily: "Fredoka_700Bold",
                 textAlign: "center",
                 color: "#32538D",
-                marginTop: 0,
+                marginTop: 50,
               }}
             >
               LOGIN
@@ -123,7 +126,7 @@ export default function SignUpParent() {
             }}
           >
             {/* EMAIL */}
-            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, textAlign: "center" }}>Email</Text>
+            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
             <View
               style={{
                 flexDirection: "row",
@@ -151,7 +154,7 @@ export default function SignUpParent() {
             </View>
 
             {/* SENHA */}
-            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, textAlign: "center" }}>Senha</Text>
+            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
             <PasswordField
               placeholder="Senha"
               value={password}
