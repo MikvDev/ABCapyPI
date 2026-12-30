@@ -17,6 +17,7 @@ import Svg, { Path } from "react-native-svg";
 import { Check, Star } from "lucide-react-native";
 
 import menu from "../../src/assets/images/homeImages/menu.png";
+import grama from "../../src/assets/storiesImages/grama.png";
 import handTap from "../../src/assets/images/hand-tap.png";
 import a from "../../src/assets/storiesImages/a.png";
 import b from "../../src/assets/storiesImages/b.png";
@@ -63,6 +64,9 @@ const TAMANHO_NO = 96;
 const deslocamentoX = (i: number) => (i % 2 === 0 ? 0 : i % 4 === 1 ? -DESLOCAMENTO : DESLOCAMENTO);
 
 const CHAVE_DICA_MAO = "@ABCapy:dicaMaoHistorias";
+
+// Altura de cada faixa de grama (overlap de 60px para as bordas do topo se encaixarem)
+const ALTURA_TILE_GRAMA = 1100;
 
 // Mãozinha que balança apontando para a história atual
 function DicaMao({ x, y }: { x: number; y: number }) {
@@ -197,6 +201,15 @@ export default function Stories() {
         contentContainerStyle={{ paddingBottom: 40 }}
         onScrollBeginDrag={esconderMao}
       >
+        {/* Fundo de grama: faixas do mesmo tile, sobrepostas para as bordas arredondadas se encaixarem */}
+        {Array.from({ length: Math.ceil(alturaTrilha / ALTURA_TILE_GRAMA) + 1 }).map((_, i) => (
+          <Image
+            key={i}
+            source={grama}
+            style={[styles.gramaTile, { top: i * ALTURA_TILE_GRAMA }]}
+          />
+        ))}
+
         <View style={{ height: alturaTrilha, width: "100%" }}>
           <Text style={styles.tituloTrilha}>Se aventure por essas histórias</Text>
 
@@ -300,10 +313,13 @@ const styles = StyleSheet.create({
     top: 24,
     left: 0,
     right: 0,
-    color: "#32538D",
+    color: "#FFF",
     fontFamily: "Fredoka_700Bold",
     fontSize: 20,
     textAlign: "center",
+    textShadowColor: "rgba(20, 60, 20, 0.45)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   noContainer: {
     position: "absolute",
@@ -343,6 +359,12 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#FFF",
   },
+  gramaTile: {
+    position: "absolute",
+    left: 0,
+    width: "100%",
+    aspectRatio: 399 / 1164,
+  },
   mao: {
     position: "absolute",
     width: 48,
@@ -355,13 +377,16 @@ const styles = StyleSheet.create({
   },
   nomeNo: {
     marginTop: 8,
-    color: AZUL,
+    color: "#FFF",
     fontWeight: "700",
     fontSize: 13,
     textAlign: "center",
+    textShadowColor: "rgba(20, 60, 20, 0.5)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   nomeBloqueado: {
-    color: "#8AA3B5",
+    color: "#D6E6D0",
   },
   estrelas: {
     flexDirection: "row",
