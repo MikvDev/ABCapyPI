@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     color: "#32538D",
-    fontFamily: "Poppins_700Bold",
+    fontFamily: "Fredoka_700Bold",
     fontSize: 20,
     textAlign: "center",
   },

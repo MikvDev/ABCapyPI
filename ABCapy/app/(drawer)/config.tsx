@@ -302,7 +302,7 @@ const style = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontFamily: "Poppins_700Bold",
+    fontFamily: "Fredoka_700Bold",
     color: "#000000",
   },
   cardContainer: {

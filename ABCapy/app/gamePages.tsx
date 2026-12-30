@@ -168,8 +168,7 @@ const styles = StyleSheet.create({
 
   textStyle: {
     fontSize: 24,
-    fontFamily: "Poppins",
-    fontWeight: "bold",
+    fontFamily: "Fredoka_700Bold",
     textTransform: "uppercase",
     color: "#297AB8",
     marginTop: 20,

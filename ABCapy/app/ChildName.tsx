@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
 
   titulo: {
     fontSize: 24,
-    fontWeight: "900",
+    fontFamily: "Fredoka_700Bold",
     color: "#32538D",
     marginBottom: 25,
   },

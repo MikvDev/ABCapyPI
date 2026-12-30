@@ -9,6 +9,7 @@ import {
   Poppins_700Bold,
 } from "@expo-google-fonts/poppins";
 import { TalkBackProvider } from "@/src/context/TalkBackContext";
+import { Fredoka_700Bold } from "@expo-google-fonts/fredoka";
 
 // Impede que a tela de splash suma antes das fontes carregarem
 SplashScreen.preventAutoHideAsync();
@@ -18,6 +19,7 @@ const [fontsLoaded, fontError] = useFonts({
     Poppins_500Medium,
     Poppins_600SemiBold,
     Poppins_700Bold,
+    Fredoka_700Bold,
   });
 
   useEffect(() => {

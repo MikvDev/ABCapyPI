@@ -868,7 +868,7 @@ const style = StyleSheet.create({
   pageTitle: {
     color: "#297AB8",
     fontSize: 34,
-    fontFamily: "Poppins_700Bold",
+    fontFamily: "Fredoka_700Bold",
     marginVertical: 10,
   },
   circuloOpcao: {

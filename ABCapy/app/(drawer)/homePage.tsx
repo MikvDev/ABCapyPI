@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     color: "#297AB8",
     fontSize: 22,
     position: "absolute",
-    fontFamily: "Poppins_700Bold",
+    fontFamily: "Fredoka_700Bold",
     top: 50,
   },
   capy: {
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   },
   texto2: {
     fontSize: 28,
-    fontFamily: "Poppins_700Bold",
+    fontFamily: "Fredoka_700Bold",
     color: "#6ABFEF",
     marginBottom: 15,
   },
