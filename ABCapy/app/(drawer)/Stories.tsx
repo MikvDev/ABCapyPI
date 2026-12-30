@@ -1,24 +1,27 @@
 import {
-  Alert,
-  Animated,
-  Image,
-  Pressable,
-  ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
+  ScrollView,
+  ImageBackground,
+  Image,
+  Pressable,
+  Alert,
 } from "react-native";
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router, useNavigation } from "expo-router";
-import Svg, { Path } from "react-native-svg";
-import { Check, Star } from "lucide-react-native";
-
 import menu from "../../src/assets/images/homeImages/menu.png";
-import grama from "../../src/assets/storiesImages/gramaPadrao.png";
-import handTap from "../../src/assets/images/hand-tap.png";
+
+import React, { useEffect, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { router, useNavigation } from "expo-router";
+
+import historias from "../../src/assets/storiesImages/historias.png";
+import gramaa from "../../src/assets/storiesImages/gramaa.png";
+
+import Caminho from "@/src/components/Story/Caminho";
+import Footer from "@/src/components/Footer/Footer";
+import Botao from "@/src/components/Story/Botao";
+import Recompensa from "@/src/components/Story/Recompensa";
+
 import a from "../../src/assets/storiesImages/a.png";
 import b from "../../src/assets/storiesImages/b.png";
 import c from "../../src/assets/storiesImages/c.png";
@@ -27,7 +30,7 @@ import e from "../../src/assets/storiesImages/e.png";
 import f from "../../src/assets/storiesImages/f.png";
 import g from "../../src/assets/storiesImages/g.png";
 
-import Footer from "@/src/components/Footer/Footer";
+import starStory from "../../src/assets/storiesImages/starStory.png";
 import api from "@/src/utils/api";
 
 type Story = {
@@ -36,84 +39,23 @@ type Story = {
   cover: string;
 };
 
-// Ordem da trilha: cada história libera a próxima ao ser concluída
-const TRILHA = [
-  { id: 2, titulo: "Hora de Acordar", imagem: a },
-  { id: 3, titulo: "Escovando os Dentes", imagem: b },
-  { id: 4, titulo: "Hora do Banho", imagem: c },
-  { id: 5, titulo: "Hora de se Vestir", imagem: d },
-  { id: 6, titulo: "Hora de Comer", imagem: e },
-  { id: 7, titulo: "Indo para a Escola", imagem: f },
-  { id: 8, titulo: "Aguardando os Brinquedos", imagem: g },
-];
-
-const AZUL = "#297AB8";
-const AZUL_CLARO = "#59ADED";
-const AZUL_ESCURO = "#1F5C8F";
-const AZUL_CLARO_ESCURO = "#2F7FBF";
-const CINZA_ESCURO = "#9FB8CB";
-const CINZA = "#C9DDEB";
-const FUNDO = "#E2F2FD";
-
-const ESPACO_VERTICAL = 150;
-const DESLOCAMENTO = 70; // quanto a trilha zigue-zagueia para os lados
-const MARGEM_TOPO = 70;
-const TAMANHO_NO = 96;
-
-// Posição horizontal de cada nó em relação ao centro, alternando lados
-const deslocamentoX = (i: number) => (i % 2 === 0 ? 0 : i % 4 === 1 ? -DESLOCAMENTO : DESLOCAMENTO);
-
-const CHAVE_DICA_MAO = "@ABCapy:dicaMaoHistorias";
-
-
-// Mãozinha que balança apontando para a história atual
-function DicaMao({ x, y }: { x: number; y: number }) {
-  const movimento = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const animacao = Animated.loop(
-      Animated.sequence([
-        Animated.timing(movimento, { toValue: -12, duration: 500, useNativeDriver: true }),
-        Animated.timing(movimento, { toValue: 0, duration: 500, useNativeDriver: true }),
-      ])
-    );
-    animacao.start();
-    return () => animacao.stop();
-  }, [movimento]);
-
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[styles.mao, { left: x, top: y, transform: [{ translateY: movimento }] }]}
-    >
-      <Image source={handTap} style={styles.imagemMao} />
-    </Animated.View>
-  );
-}
+// Ordem exata dos IDs das histórias no mapa
+const ORDEM_HISTORIAS = [2, 3, 4, 5, 6, 7, 8];
 
 export default function Stories() {
   const navigation = useNavigation<any>();
-  const { width } = useWindowDimensions();
+  const [stories, setStories] = useState<Story[]>([]);
   const [completedStories, setCompletedStories] = useState<number[]>([]);
-  const [mostrarMao, setMostrarMao] = useState(false);
-
-  useEffect(() => {
-    // A mãozinha aparece só na primeira vez que o jogador abre a trilha
-    AsyncStorage.getItem(CHAVE_DICA_MAO).then((visto) => {
-      if (!visto) setMostrarMao(true);
-    });
-  }, []);
-
-  const esconderMao = () => {
-    if (!mostrarMao) return;
-    setMostrarMao(false);
-    AsyncStorage.setItem(CHAVE_DICA_MAO, "1");
-  };
 
   useEffect(() => {
     async function carregar() {
       try {
+        const storiesResponse = await api.get("/stories");
         const historyResponse = await api.get("/stories/progress/me");
+
+        if (storiesResponse.data) {
+          setStories(storiesResponse.data);
+        }
 
         if (historyResponse.data) {
           // Garante que todos os IDs concluídos sejam salvos como números
@@ -124,156 +66,156 @@ export default function Stories() {
           setCompletedStories(completed);
         }
       } catch (e) {
-        console.error("Erro ao carregar histórias:", e);
+        console.log("Erro ao carregar histórias:", e);
       }
     }
 
     carregar();
   }, []);
 
-  const centroX = width / 2;
-  const alturaTrilha = MARGEM_TOPO * 2 + TRILHA.length * ESPACO_VERTICAL;
-
-  // Coordenadas do centro de cada nó na trilha
-  const pontos = useMemo(
-    () =>
-      TRILHA.map((_, i) => ({
-        x: centroX + deslocamentoX(i),
-        y: MARGEM_TOPO + i * ESPACO_VERTICAL + TAMANHO_NO / 2,
-      })),
-    [centroX]
-  );
-
-  // Curva suave passando pelo centro de cada nó
-  const caminho = pontos
-    .map((p, i) => {
-      if (i === 0) return `M ${p.x} ${p.y}`;
-      const anterior = pontos[i - 1];
-      const meio = (anterior.y + p.y) / 2;
-      return `C ${anterior.x} ${meio}, ${p.x} ${meio}, ${p.x} ${p.y}`;
-    })
-    .join(" ");
-
-  const historiaConcluida = (id: number) => completedStories.includes(id);
-
-  // Uma história fica liberada se for a primeira ou se a anterior foi concluída
-  const historiaLiberada = (id: number) => {
-    const index = TRILHA.findIndex((h) => h.id === id);
-    if (index === -1) return false;
-    if (index === 0) return true;
-    return historiaConcluida(TRILHA[index - 1].id);
+  const openMenu = () => {
+    navigation.dispatch({ type: "OPEN_DRAWER" });
   };
 
-  const abrirHistoria = (id: number) => {
-    esconderMao();
-    if (!historiaLiberada(id)) {
+  // Verifica se uma história específica está liberada pelo seu ID
+  const historiaLiberada = (storyId: number) => {
+    const index = ORDEM_HISTORIAS.indexOf(storyId);
+
+    // Se o ID não pertence ao mapa, bloqueia por padrão
+    if (index === -1) return false;
+
+    // A primeira história da ordem (ID 2) sempre fica liberada
+    if (index === 0) return true;
+
+    // Para as demais, verifica se a história imediatamente anterior foi concluída
+    const historiaAnteriorId = ORDEM_HISTORIAS[index - 1];
+    return completedStories.includes(historiaAnteriorId);
+  };
+
+  // Abre a história diretamente recebendo o ID correto
+  const abrirHistoria = (storyId: number) => {
+    // Bloqueia e avisa se a história ainda não pode ser jogada
+    if (!historiaLiberada(storyId)) {
       Alert.alert(
         "História bloqueada 🔒",
-        "Complete a história anterior para desbloquear esta!"
+        "Complete a história anterior para desbloquear esta!",
       );
       return;
     }
 
     router.push({
       pathname: "/StoryPage",
-      params: { storyId: id.toString() },
+      params: {
+        storyId: storyId.toString(),
+      },
     });
   };
 
-  const openMenu = () => {
-    navigation.dispatch({ type: "OPEN_DRAWER" });
-  };
-
-  const idAtual = TRILHA.find((h) => historiaLiberada(h.id) && !historiaConcluida(h.id))?.id;
-
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.topo}>
-        <Pressable onPress={openMenu} style={styles.botaoMenu} accessibilityLabel="Abrir menu">
+    <SafeAreaView style={{ flex: 1 }}>
+      <ImageBackground source={historias} style={{ flex: 1 }}>
+        <Pressable onPress={openMenu} style={{ padding: 10 }}>
           <Image source={menu} style={styles.menuIcon} />
         </Pressable>
-      </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
-        onScrollBeginDrag={esconderMao}
-      >
-        <Text style={styles.tituloTrilha}>Se aventure por essas histórias</Text>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View style={styles.container}>
+            <Text style={styles.text1}>Se aventure por essas histórias</Text>
+          </View>
 
-        <View style={{ height: alturaTrilha, width: "100%", overflow: "hidden", borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
-          {/* Fundo de grama: o padrão se repete na vertical, em quadrados do tamanho da tela */}
-          {Array.from({ length: Math.ceil(alturaTrilha / width) + 1 }).map((_, i) => (
-            <Image key={i} source={grama} style={[styles.gramaTile, { top: i * width, width, height: width }]} />
-          ))}
+          <View style={styles.conteudo}>
+            <Image source={gramaa} style={styles.grama} />
 
-          <Svg width={width} height={alturaTrilha} style={StyleSheet.absoluteFill}>
-            <Path d={caminho} stroke={CINZA} strokeWidth={14} fill="none" strokeLinecap="round" />
-          </Svg>
+            <View style={styles.caminhoContainer}>
+              <Caminho />
 
-          {TRILHA.map((historia, i) => {
-            const concluida = historiaConcluida(historia.id);
-            const atual = historia.id === idAtual;
-            const bloqueada = !concluida && !atual;
-            const p = pontos[i];
-
-            return (
+              {/* A - Hora de Acordar - ID 2 */}
               <View
-                key={historia.id}
                 style={[
-                  styles.noContainer,
-                  { left: p.x - TAMANHO_NO / 2, top: p.y - TAMANHO_NO / 2 },
+                  styles.btnContainer,
+                  { top: -30, right: "64%" },
+                  !historiaLiberada(2) && styles.bloqueado,
                 ]}
               >
-                <Pressable
-                  onPress={() => abrirHistoria(historia.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${historia.titulo}${concluida ? ", concluída" : bloqueada ? ", bloqueada" : ""}`}
-                  style={({ pressed }) => [
-                    styles.no,
-                    {
-                      backgroundColor: concluida ? AZUL : atual ? AZUL_CLARO : CINZA,
-                      borderBottomColor: concluida ? AZUL_ESCURO : atual ? AZUL_CLARO_ESCURO : CINZA_ESCURO,
-                      borderBottomWidth: pressed ? 4 : 10,
-                      transform: [{ translateY: pressed ? 6 : 0 }],
-                    },
-                  ]}
-                >
-                  <Image source={historia.imagem} style={[styles.capa, bloqueada && { opacity: 0.45 }]} />
-
-                  {concluida && (
-                    <View style={styles.selo}>
-                      <Check color="#FFF" size={16} strokeWidth={3} />
-                    </View>
-                  )}
-                </Pressable>
-
-                <View style={styles.estrelas}>
-                  {[0, 1, 2].map((k) => (
-                    <Star
-                      key={k}
-                      size={20}
-                      strokeWidth={2.5}
-                      color={concluida ? "#E0A800" : "#9FB8CB"}
-                      fill={concluida ? "#FFC83D" : "transparent"}
-                    />
-                  ))}
-                </View>
-
-                <Text style={[styles.nomeNo, bloqueada && styles.nomeBloqueado]} numberOfLines={1}>
-                  {historia.titulo}
-                </Text>
+                <Botao image={a} onPress={() => abrirHistoria(2)} />
+                <Recompensa quantidade={5} imagem={starStory} />
               </View>
-            );
-          })}
 
-          {mostrarMao && idAtual !== undefined && (() => {
-            const idx = TRILHA.findIndex((h) => h.id === idAtual);
-            const p = pontos[idx];
-            return <DicaMao x={p.x + 34} y={p.y + 10} />;
-          })()}
-        </View>
-      </ScrollView>
+              {/* B - Escovando os Dentes - ID 3 */}
+              <View
+                style={[
+                  styles.btnContainer,
+                  { top: 185, left: "50%" },
+                  !historiaLiberada(3) && styles.bloqueado,
+                ]}
+              >
+                <Botao image={b} onPress={() => abrirHistoria(3)} />
+                <Recompensa quantidade={5} imagem={starStory} />
+              </View>
+
+              {/* C - Hora do Banho - ID 4 */}
+              <View
+                style={[
+                  styles.btnContainer,
+                  { top: 340, right: "75%" },
+                  !historiaLiberada(4) && styles.bloqueado,
+                ]}
+              >
+                <Botao image={c} onPress={() => abrirHistoria(4)} />
+                <Recompensa quantidade={5} imagem={starStory} />
+              </View>
+
+              {/* D - Hora de se Vestir - ID 5 */}
+              <View
+                style={[
+                  styles.btnContainer,
+                  { top: 480, left: "55%" },
+                  !historiaLiberada(5) && styles.bloqueado,
+                ]}
+              >
+                <Botao image={d} onPress={() => abrirHistoria(5)} />
+                <Recompensa quantidade={5} imagem={starStory} />
+              </View>
+
+              {/* E - Hora de Comer - ID 6 */}
+              <View
+                style={[
+                  styles.btnContainer,
+                  { top: 650, right: "75%" },
+                  !historiaLiberada(6) && styles.bloqueado,
+                ]}
+              >
+                <Botao image={e} onPress={() => abrirHistoria(6)} />
+                <Recompensa quantidade={5} imagem={starStory} />
+              </View>
+
+              {/* F - Indo para a Escola - ID 7 */}
+              <View
+                style={[
+                  styles.btnContainer,
+                  { top: 800, left: "55%" },
+                  !historiaLiberada(7) && styles.bloqueado,
+                ]}
+              >
+                <Botao image={f} onPress={() => abrirHistoria(7)} />
+                <Recompensa quantidade={5} imagem={starStory} />
+              </View>
+
+              {/* G - Aguardando os Brinquedos - ID 8 */}
+              <View
+                style={[
+                  styles.btnContainer,
+                  { top: 950, right: "75%" },
+                  !historiaLiberada(8) && styles.bloqueado,
+                ]}
+              >
+                <Botao image={g} onPress={() => abrirHistoria(8)} />
+                <Recompensa quantidade={5} imagem={starStory} />
+              </View>
+            </View>
+          </View>
+        </ScrollView>
+      </ImageBackground>
 
       <Footer />
     </SafeAreaView>
@@ -281,100 +223,51 @@ export default function Stories() {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: FUNDO,
-  },
-  topo: {
-    flexDirection: "row",
+  container: {
+    width: 300,
+    alignSelf: "center",
+    marginTop: 15,
     alignItems: "center",
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: CINZA,
-    backgroundColor: "#FFF",
   },
-  botaoMenu: {
-    padding: 8,
+
+  text1: {
+    color: "#297AB8",
+    fontFamily: "Poppins_700Bold",
+    fontSize: 25,
+    textAlign: "center",
+    bottom: -10,
   },
+
+  conteudo: {
+    flex: 1,
+    position: "relative",
+  },
+
+  grama: {
+    width: "100%",
+    resizeMode: "cover",
+  },
+
+  caminhoContainer: {
+    position: "absolute",
+    top: 190,
+    left: 0,
+    right: -100,
+    bottom: 0,
+  },
+
   menuIcon: {
     width: 31,
     height: 31,
     resizeMode: "contain",
   },
-  tituloTrilha: {
-    marginTop: 24,
-    marginBottom: 12,
-    color: "#32538D",
-    fontFamily: "Fredoka_700Bold",
-    fontSize: 20,
-    textAlign: "center",
-  },
-  noContainer: {
+
+  btnContainer: {
     position: "absolute",
-    width: 150,
-    alignItems: "center",
-    marginLeft: -27,
   },
-  no: {
-    width: TAMANHO_NO,
-    height: TAMANHO_NO,
-    borderRadius: TAMANHO_NO / 2,
-    borderWidth: 5,
-    borderColor: "#FFF",
-    alignItems: "center",
-    justifyContent: "center",
-    elevation: 6,
-    shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 3 },
-  },
-  capa: {
-    width: 70,
-    height: 70,
-    resizeMode: "contain",
-  },
-  selo: {
-    position: "absolute",
-    right: -2,
-    bottom: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: "#2E9E4F",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "#FFF",
-  },
-  gramaTile: {
-    position: "absolute",
-    left: 0,
-  },
-  mao: {
-    position: "absolute",
-    width: 48,
-    height: 56,
-  },
-  imagemMao: {
-    width: 48,
-    height: 56,
-    resizeMode: "contain",
-  },
-  nomeNo: {
-    marginTop: 8,
-    color: "#2B4A1A",
-    fontWeight: "700",
-    fontSize: 13,
-    textAlign: "center",
-  },
-  nomeBloqueado: {
-    color: "#5F7A4F",
-  },
-  estrelas: {
-    flexDirection: "row",
-    gap: 4,
-    marginTop: 4,
+
+  // Estilo visual para dar opacidade às histórias bloqueadas
+  bloqueado: {
+    opacity: 0.5,
   },
 });
