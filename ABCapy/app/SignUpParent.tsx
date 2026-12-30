@@ -88,13 +88,13 @@ export default function SignUpParent() {
               alignItems: "center",
             }}
           >
-                        <Text
+            <Text
               style={{
                 fontSize: 24,
                 fontFamily: "Fredoka_700Bold",
                 textAlign: "center",
                 color: "#32538D",
-                marginTop: 0,
+                marginTop: 50,
               }}
             >
               LOGIN
@@ -123,7 +123,7 @@ export default function SignUpParent() {
             }}
           >
             {/* EMAIL */}
-            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, textAlign: "center" }}>Email</Text>
+            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Email</Text>
             <View
               style={{
                 flexDirection: "row",
@@ -151,7 +151,7 @@ export default function SignUpParent() {
             </View>
 
             {/* SENHA */}
-            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, textAlign: "center" }}>Senha</Text>
+            <Text style={{ color: "#4A5F82", fontWeight: "700", fontSize: 14, marginBottom: 6, marginLeft: 4 }}>Senha</Text>
             <PasswordField
               placeholder="Senha"
               value={password}
