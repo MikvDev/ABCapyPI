@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useNavigation } from "expo-router";
 import Svg, { Path } from "react-native-svg";
-import { Check, Lock, Star } from "lucide-react-native";
+import { Check, Star } from "lucide-react-native";
 
 import menu from "../../src/assets/images/homeImages/menu.png";
 import handTap from "../../src/assets/images/hand-tap.png";
@@ -239,11 +239,6 @@ export default function Stories() {
                       <Check color="#FFF" size={16} strokeWidth={3} />
                     </View>
                   )}
-                  {bloqueada && (
-                    <View style={styles.seloBloqueado}>
-                      <Lock color="#FFF" size={16} />
-                    </View>
-                  )}
                 </Pressable>
 
                 <View style={styles.estrelas}>
@@ -343,19 +338,6 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     backgroundColor: "#2E9E4F",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "#FFF",
-  },
-  seloBloqueado: {
-    position: "absolute",
-    right: -2,
-    bottom: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: "#8AA3B5",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
