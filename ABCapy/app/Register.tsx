@@ -105,7 +105,7 @@ export default function Register() {
             <Text
               style={{
                 fontSize: 24,
-                fontWeight: "800",
+                fontFamily: "Fredoka_700Bold",
                 textAlign: "center",
                 color: "#32538D",
                 marginTop: 50,
