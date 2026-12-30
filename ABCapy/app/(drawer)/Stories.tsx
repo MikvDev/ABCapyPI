@@ -12,10 +12,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useNavigation } from "expo-router";
 import Svg, { Path } from "react-native-svg";
-import { Check, Lock } from "lucide-react-native";
+import { Check, Lock, Star } from "lucide-react-native";
 
 import menu from "../../src/assets/images/homeImages/menu.png";
-import starStory from "../../src/assets/storiesImages/starStory.png";
 import a from "../../src/assets/storiesImages/a.png";
 import b from "../../src/assets/storiesImages/b.png";
 import c from "../../src/assets/storiesImages/c.png";
@@ -46,6 +45,9 @@ const TRILHA = [
 
 const AZUL = "#297AB8";
 const AZUL_CLARO = "#59ADED";
+const AZUL_ESCURO = "#1F5C8F";
+const AZUL_CLARO_ESCURO = "#2F7FBF";
+const CINZA_ESCURO = "#9FB8CB";
 const CINZA = "#C9DDEB";
 const FUNDO = "#E2F2FD";
 
@@ -182,11 +184,13 @@ export default function Stories() {
                   onPress={() => abrirHistoria(historia.id)}
                   accessibilityRole="button"
                   accessibilityLabel={`${historia.titulo}${concluida ? ", concluída" : bloqueada ? ", bloqueada" : ""}`}
-                  style={[
+                  style={({ pressed }) => [
                     styles.no,
                     {
                       backgroundColor: concluida ? AZUL : atual ? AZUL_CLARO : CINZA,
-                      borderColor: atual ? AZUL : "transparent",
+                      borderBottomColor: concluida ? AZUL_ESCURO : atual ? AZUL_CLARO_ESCURO : CINZA_ESCURO,
+                      borderBottomWidth: pressed ? 4 : 10,
+                      transform: [{ translateY: pressed ? 6 : 0 }],
                     },
                   ]}
                 >
@@ -204,16 +208,21 @@ export default function Stories() {
                   )}
                 </Pressable>
 
+                <View style={styles.estrelas}>
+                  {[0, 1, 2].map((k) => (
+                    <Star
+                      key={k}
+                      size={20}
+                      strokeWidth={2.5}
+                      color={concluida ? "#E0A800" : "#9FB8CB"}
+                      fill={concluida ? "#FFC83D" : "transparent"}
+                    />
+                  ))}
+                </View>
+
                 <Text style={[styles.nomeNo, bloqueada && styles.nomeBloqueado]} numberOfLines={1}>
                   {historia.titulo}
                 </Text>
-
-                {concluida && (
-                  <View style={styles.recompensa}>
-                    <Image source={starStory} style={styles.estrela} />
-                    <Text style={styles.textoRecompensa}>5</Text>
-                  </View>
-                )}
               </View>
             );
           })}
@@ -274,6 +283,7 @@ const styles = StyleSheet.create({
     height: TAMANHO_NO,
     borderRadius: TAMANHO_NO / 2,
     borderWidth: 5,
+    borderColor: "#FFF",
     alignItems: "center",
     justifyContent: "center",
     elevation: 6,
@@ -339,20 +349,9 @@ const styles = StyleSheet.create({
   nomeBloqueado: {
     color: "#8AA3B5",
   },
-  recompensa: {
+  estrelas: {
     flexDirection: "row",
-    alignItems: "center",
-    marginTop: 2,
-  },
-  estrela: {
-    width: 16,
-    height: 16,
-    resizeMode: "contain",
-  },
-  textoRecompensa: {
-    marginLeft: 4,
-    color: "#555",
-    fontWeight: "700",
-    fontSize: 13,
+    gap: 4,
+    marginTop: 4,
   },
 });
