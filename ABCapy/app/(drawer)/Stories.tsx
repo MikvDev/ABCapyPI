@@ -1,5 +1,6 @@
 import {
   Alert,
+  Animated,
   Image,
   Pressable,
   ScrollView,
@@ -8,13 +9,15 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useNavigation } from "expo-router";
 import Svg, { Path } from "react-native-svg";
 import { Check, Lock, Star } from "lucide-react-native";
 
 import menu from "../../src/assets/images/homeImages/menu.png";
+import handTap from "../../src/assets/images/hand-tap.png";
 import a from "../../src/assets/storiesImages/a.png";
 import b from "../../src/assets/storiesImages/b.png";
 import c from "../../src/assets/storiesImages/c.png";
@@ -59,10 +62,51 @@ const TAMANHO_NO = 96;
 // Posição horizontal de cada nó em relação ao centro, alternando lados
 const deslocamentoX = (i: number) => (i % 2 === 0 ? 0 : i % 4 === 1 ? -DESLOCAMENTO : DESLOCAMENTO);
 
+const CHAVE_DICA_MAO = "@ABCapy:dicaMaoHistorias";
+
+// Mãozinha que balança apontando para a história atual
+function DicaMao({ x, y }: { x: number; y: number }) {
+  const movimento = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animacao = Animated.loop(
+      Animated.sequence([
+        Animated.timing(movimento, { toValue: -12, duration: 500, useNativeDriver: true }),
+        Animated.timing(movimento, { toValue: 0, duration: 500, useNativeDriver: true }),
+      ])
+    );
+    animacao.start();
+    return () => animacao.stop();
+  }, [movimento]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.mao, { left: x, top: y, transform: [{ translateY: movimento }] }]}
+    >
+      <Image source={handTap} style={styles.imagemMao} />
+    </Animated.View>
+  );
+}
+
 export default function Stories() {
   const navigation = useNavigation<any>();
   const { width } = useWindowDimensions();
   const [completedStories, setCompletedStories] = useState<number[]>([]);
+  const [mostrarMao, setMostrarMao] = useState(false);
+
+  useEffect(() => {
+    // A mãozinha aparece só na primeira vez que o jogador abre a trilha
+    AsyncStorage.getItem(CHAVE_DICA_MAO).then((visto) => {
+      if (!visto) setMostrarMao(true);
+    });
+  }, []);
+
+  const esconderMao = () => {
+    if (!mostrarMao) return;
+    setMostrarMao(false);
+    AsyncStorage.setItem(CHAVE_DICA_MAO, "1");
+  };
 
   useEffect(() => {
     async function carregar() {
@@ -119,6 +163,7 @@ export default function Stories() {
   };
 
   const abrirHistoria = (id: number) => {
+    esconderMao();
     if (!historiaLiberada(id)) {
       Alert.alert(
         "História bloqueada 🔒",
@@ -154,7 +199,11 @@ export default function Stories() {
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40 }}
+        onScrollBeginDrag={esconderMao}
+      >
         <View style={{ height: alturaTrilha, width: "100%" }}>
           <Svg width={width} height={alturaTrilha} style={StyleSheet.absoluteFill}>
             <Path d={caminho} stroke={CINZA} strokeWidth={14} fill="none" strokeLinecap="round" />
@@ -174,12 +223,6 @@ export default function Stories() {
                   { left: p.x - TAMANHO_NO / 2, top: p.y - TAMANHO_NO / 2 },
                 ]}
               >
-                {atual && (
-                  <View style={styles.balaoComecar}>
-                    <Text style={styles.textoBalao}>COMEÇAR</Text>
-                  </View>
-                )}
-
                 <Pressable
                   onPress={() => abrirHistoria(historia.id)}
                   accessibilityRole="button"
@@ -226,6 +269,12 @@ export default function Stories() {
               </View>
             );
           })}
+
+          {mostrarMao && idAtual !== undefined && (() => {
+            const idx = TRILHA.findIndex((h) => h.id === idAtual);
+            const p = pontos[idx];
+            return <DicaMao x={p.x + 34} y={p.y + 10} />;
+          })()}
         </View>
       </ScrollView>
 
@@ -323,21 +372,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#FFF",
   },
-  balaoComecar: {
+  mao: {
     position: "absolute",
-    left: 130,
-    top: 30,
-    backgroundColor: "#FFF",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderWidth: 2,
-    borderColor: CINZA,
+    width: 48,
+    height: 56,
   },
-  textoBalao: {
-    color: AZUL,
-    fontWeight: "800",
-    fontSize: 12,
+  imagemMao: {
+    width: 48,
+    height: 56,
+    resizeMode: "contain",
   },
   nomeNo: {
     marginTop: 8,
