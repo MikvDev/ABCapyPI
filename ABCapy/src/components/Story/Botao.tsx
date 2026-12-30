@@ -11,20 +11,13 @@ import { router } from "expo-router";
 type Props = {
   image: ImageSourcePropType;
   onPress: () => void;
-  bloqueado?: boolean;
 };
 
-const Botao = ({ image, onPress, bloqueado = false }: Props) => {
+const Botao = ({ image, onPress}: Props) => {
   return (
     <View style={styles.container}>
-      <Pressable
-        style={[styles.btn, bloqueado && styles.btnBloqueado]}
-        onPress={onPress}
-      >
-        <Image
-          source={image}
-          style={[styles.image, bloqueado && styles.imageBloqueada]}
-        />
+      <Pressable style={styles.btn} onPress={onPress}>
+        <Image source={image} style={styles.image} />
       </Pressable>
     </View>
   );
@@ -43,16 +36,6 @@ const styles = StyleSheet.create({
     elevation: 8,
     position: "absolute",
     top:-10
-  },
-
-  btnBloqueado: {
-    backgroundColor: "#AFC3D1",
-    borderWidth: 4,
-    borderColor: "#8FA6B6",
-  },
-
-  imageBloqueada: {
-    opacity: 0.55,
   },
 
   image: {
